@@ -1,0 +1,241 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  MEDECIN
+  SECRETAIRE
+}
+
+enum RendezVousStatut {
+  PLANIFIE
+  CONFIRME
+  ANNULE
+  TERMINE
+  ABSENT
+}
+
+model Cabinet {
+  id              String         @id @default(cuid())
+  nom             String
+  medecin         String
+  specialite      String
+  adresse         String
+  ville           String
+  telephone       String
+  ordreNum        String?
+  autorisationNum String?
+  users           User[]
+  patients        Patient[]
+  auditLogs       AuditLog[]
+  secret          CabinetSecret?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model CabinetSecret {
+  id         String   @id @default(cuid())
+  cabinetId  String   @unique
+  cabinet    Cabinet  @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  wrappedDek String // DEK chiffrée par MASTER_KEY, jamais en clair
+  keyVersion Int      @default(1)
+  createdAt  DateTime @default(now())
+}
+
+model Patient {
+  id                      String              @id @default(cuid())
+  cabinetId               String
+  cabinet                 Cabinet             @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  prenom                  String
+  nom                     String
+  dateNaissance           DateTime?
+  sexe                    String?
+  telephone               String?
+  adresse                 String?
+  allergies               String? // chiffré (AES-256-GCM)
+  antecedents             String? // chiffré
+  traitementsEnCours      String? // chiffré
+  groupeSanguin           String?
+  contactUrgenceNom       String?
+  contactUrgenceTelephone String?
+  avatarImage             String? // photo du patient, en data URL base64 (compressée côté client, non chiffrée — même précédent que User.signatureImage)
+  keyVersion              Int                 @default(1)
+  consultations           Consultation[]
+  ordonnances             Ordonnance[]
+  certificats             Certificat[]
+  rendezVous              RendezVous[]
+  pieceJointes            PatientAttachment[]
+  deletedAt               DateTime? // soft delete
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+
+  @@index([cabinetId])
+  @@index([cabinetId, nom, prenom])
+}
+
+model Consultation {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  authorId   String
+  motif      String
+  notes      String? // chiffré
+  poids      Float? // kg
+  taille     Float? // cm
+  keyVersion Int      @default(1)
+  date       DateTime @default(now())
+
+  @@index([patientId])
+}
+
+model Ordonnance {
+  id          String   @id @default(cuid())
+  patientId   String
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  medecinId   String
+  medicaments String // JSON chiffré : [{nom, dosage, posologie, duree}]
+  keyVersion  Int      @default(1)
+  date        DateTime @default(now())
+  pdfUrl      String?
+
+  @@index([patientId])
+}
+
+model Certificat {
+  id         String    @id @default(cuid())
+  patientId  String
+  patient    Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  medecinId  String
+  type       String
+  texte      String // chiffré
+  keyVersion Int       @default(1)
+  dateDebut  DateTime?
+  dateFin    DateTime?
+  date       DateTime  @default(now())
+  pdfUrl     String?
+
+  @@index([patientId])
+}
+
+model RendezVous {
+  id          String           @id @default(cuid())
+  patientId   String
+  patient     Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdById String
+  date        DateTime
+  duree       Int              @default(30) // minutes
+  motif       String
+  statut      RendezVousStatut @default(PLANIFIE)
+  notes       String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([patientId])
+  @@index([date])
+}
+
+model PatientAttachment {
+  id            String   @id @default(cuid())
+  patientId     String
+  patient       Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  uploadedById  String
+  nom           String
+  mimeType      String
+  tailleOctets  Int
+  cheminFichier String // chemin relatif sous ATTACHMENTS_DIR ; contenu du fichier chiffré (AES-256-GCM)
+  keyVersion    Int      @default(1)
+  createdAt     DateTime @default(now())
+
+  @@index([patientId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet  @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  userId    String
+  action    String
+  entity    String
+  entityId  String?
+  createdAt DateTime @default(now())
+
+  @@index([cabinetId, createdAt])
+}
+
+// ---------- Better Auth models ----------
+
+model User {
+  id             String    @id @default(cuid())
+  name           String
+  email          String    @unique
+  emailVerified  Boolean   @default(false)
+  image          String?
+  role           Role      @default(SECRETAIRE)
+  cabinetId      String?
+  cabinet        Cabinet?  @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  signatureImage String? // scan signature + cachet du médecin, en data URL base64, imprimé sur ses PDF
+  sessions       Session[]
+  accounts       Account[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([cabinetId])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  issuer                String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}

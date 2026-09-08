@@ -1,26 +1,145 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #FBF9F4;
+  --paper-dim: #F3EFE6;
+  --ink-900: #16241C;
+  --ink-700: #33473A;
+  --ink-600: #5C6E62;
+  --ink-400: #8A9A8F;
+  --line: #DCD6C6;
+  --pine: #1E3B2E;
+  --pine-light: #2E5943;
+  --sage: #7C9A83;
+  --amber: #B9843C;
+  --amber-soft: #EFE0C4;
+  --card: #FFFFFF;
+  --danger: #A33B2E;
+  --danger-soft: #FBECE7;
+  --danger-line: #E3C7C0;
+}
+
+/* Mode sombre : gris ardoise / bleu nuit clair (inspiré Linear/GitHub dark), pas noir pur.
+   Comme tous les composants consomment ces variables via @theme inline, ce seul bloc suffit
+   à adapter toute l'interface. */
+.dark {
+  --paper: #1B1F27;
+  --paper-dim: #242933;
+  --ink-900: #EEF1F4;
+  --ink-700: #CBD1D8;
+  --ink-600: #9BA4AF;
+  --ink-400: #6E7885;
+  --line: #383F4B;
+  --pine: #2A5240;
+  --pine-light: #4C8A6C;
+  --sage: #8FAD97;
+  --amber: #DCAB6A;
+  --amber-soft: #3F3220;
+  --card: #262C36;
+  --danger: #E58374;
+  --danger-soft: #3B2724;
+  --danger-line: #603A34;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--paper);
+  --color-paper-dim: var(--paper-dim);
+  --color-ink-900: var(--ink-900);
+  --color-ink-700: var(--ink-700);
+  --color-ink-600: var(--ink-600);
+  --color-ink-400: var(--ink-400);
+  --color-line: var(--line);
+  --color-pine: var(--pine);
+  --color-pine-light: var(--pine-light);
+  --color-sage: var(--sage);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-card: var(--card);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink-900);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::placeholder {
+  color: var(--ink-400);
+}
+
+/* Le fond auto-rempli (autofill) de Chrome ignore `background-color` et peint son propre fond
+   (blanc/jaune) par-dessus — seule cette astuce (box-shadow inset géant) le contourne. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--ink-900);
+  box-shadow: 0 0 0 1000px var(--card) inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset;
+  transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+}
+
+@media print {
+  .no-print,
+  .no-print * {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block !important;
+  }
+  body {
+    background: white !important;
+  }
+}
+
+.print-sheet {
+  display: none;
+}
+
+/* react-phone-number-input restylé aux tokens du design system, au lieu de sa feuille par défaut. */
+.phone-field.PhoneInput {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0.625rem 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.phone-field.PhoneInput:has(.PhoneInputInput:focus) {
+  border-color: var(--pine-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pine-light) 35%, transparent);
+}
+.phone-field .PhoneInputCountry {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.phone-field .PhoneInputCountryIcon {
+  width: 1.25rem;
+  height: 0.9rem;
+  box-shadow: none;
+}
+.phone-field .PhoneInputCountrySelectArrow {
+  color: var(--ink-400);
+  opacity: 1;
+}
+.phone-field .PhoneInputInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink-900);
+  font-size: 15px;
 }
