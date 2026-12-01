@@ -15,7 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="flex min-h-screen flex-1 bg-paper">
       <Sidebar cabinetNom={cabinet.nom} medecin={cabinet.medecin} role={session.user.role} />
-      <div className="flex min-h-screen flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <TopbarHeightCssVar />
         <Topbar
           userId={session.user.id}
@@ -24,7 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           role={session.user.role}
           image={session.user.image}
         />
-        <main className="flex-1 px-4 pb-24 pt-6 sm:px-8 sm:pb-8">{children}</main>
+        <main className="flex-1 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-8 sm:pb-8 sm:pt-6">{children}</main>
       </div>
       <BottomNav role={session.user.role} />
     </div>

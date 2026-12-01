@@ -37,8 +37,9 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-paper p-6 shadow-2xl sm:rounded-2xl"
+        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto border border-line bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6"
       >
+        <div className="mx-auto -mt-2 mb-3 h-1 w-10 bg-ink-400/50 sm:hidden" aria-hidden="true" />
         <div className="mb-4 flex items-center justify-between">
           <div className="font-display text-lg font-semibold text-ink-900">{title}</div>
           <button

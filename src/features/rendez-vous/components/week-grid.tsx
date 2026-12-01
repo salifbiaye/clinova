@@ -50,7 +50,7 @@ export function WeekGrid({
                 href={`/agenda?date=${dateStr}&view=day`}
                 className={cn(
                   "flex h-10 items-center justify-center border-b border-line text-[12px] font-medium capitalize transition-colors duration-150",
-                  isToday ? "bg-pine-light/10 text-pine-light" : "text-ink-600 hover:bg-paper-dim"
+                  isToday ? "bg-brand-soft text-brand-ink" : "text-ink-600 hover:bg-paper-dim"
                 )}
               >
                 {label}

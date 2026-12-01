@@ -2,19 +2,31 @@ import { Suspense } from "react";
 import { requireCabinetSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { listUsers } from "@/features/users/queries";
-import { PageHeader, SectionTitle } from "@/components/ui/page-header";
+import { listCliniques } from "@/features/cliniques/queries";
+import { CliniquesManager } from "@/features/cliniques/components/cliniques-manager";
+import { PageHeader } from "@/components/ui/page-header";
 import { AccessDenied } from "@/components/ui/access-denied";
 import { Pagination } from "@/components/ui/pagination";
+import { ListLayout } from "@/components/ui/list-layout";
 import { SearchInput } from "@/components/ui/search-input";
+import { TabLinks } from "@/components/ui/tab-links";
 import { CabinetSettingsForm } from "@/features/cabinet/components/cabinet-settings-form";
 import { UsersList } from "@/features/users/components/users-list";
 import { AddUserButton } from "@/features/users/components/add-user-button";
 import { AuditLogSheet } from "@/features/audit/components/audit-log-sheet";
 
+type Session = Awaited<ReturnType<typeof requireCabinetSession>>;
+
+const TABS = [
+  { id: "cabinet", label: "Cabinet", href: "/settings" },
+  { id: "cliniques", label: "Cliniques", href: "/settings?tab=cliniques" },
+  { id: "utilisateurs", label: "Utilisateurs", href: "/settings?tab=utilisateurs" },
+];
+
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ usersPage?: string; usersQ?: string }>;
+  searchParams: Promise<{ tab?: string; usersPage?: string; usersQ?: string }>;
 }) {
   const session = await requireCabinetSession();
   if (session.user.role !== "MEDECIN") {
@@ -28,7 +40,8 @@ export default async function SettingsPage({
     );
   }
 
-  const { usersPage, usersQ } = await searchParams;
+  const { tab, usersPage, usersQ } = await searchParams;
+  const active = TABS.some((t) => t.id === tab) ? (tab as string) : "cabinet";
   const currentUsersPage = Math.max(1, Number(usersPage) || 1);
 
   return (
@@ -40,31 +53,57 @@ export default async function SettingsPage({
       />
 
       <div className="mt-6">
-        <Suspense fallback={null}>
-          <CabinetSettingsLoader session={session} />
-        </Suspense>
+        <TabLinks tabs={TABS} active={active} />
       </div>
 
-      <div className="mt-10 flex items-center justify-between">
-        <SectionTitle>Utilisateurs</SectionTitle>
-        <div className="flex items-center gap-2">
-          <AuditLogSheet />
-          <AddUserButton />
-        </div>
-      </div>
-      <div className="mt-3">
-        <SearchInput placeholder="Rechercher un utilisateur…" paramName="usersQ" pageParamName="usersPage" />
-      </div>
-      <div className="mt-3">
-        <Suspense fallback={null}>
-          <UsersLoader session={session} page={currentUsersPage} search={usersQ} />
-        </Suspense>
+      <div className="mt-6">
+        {active === "cabinet" && (
+          <Suspense fallback={null}>
+            <CabinetSettingsLoader session={session} />
+          </Suspense>
+        )}
+
+        {active === "cliniques" && (
+          <div>
+            <p className="mb-4 text-sm text-ink-600">
+              Les lieux où vous consultez — pour retrouver vos patients par clinique.
+            </p>
+            <Suspense fallback={null}>
+              <CliniquesLoader session={session} />
+            </Suspense>
+          </div>
+        )}
+
+        {active === "utilisateurs" && (
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-ink-600">Les comptes qui ont accès à votre cabinet.</p>
+              <div className="flex items-center gap-2">
+                <AuditLogSheet />
+                <AddUserButton />
+              </div>
+            </div>
+            <div className="mt-4">
+              <SearchInput placeholder="Rechercher un utilisateur…" paramName="usersQ" pageParamName="usersPage" />
+            </div>
+            <div className="mt-3">
+              <Suspense fallback={null}>
+                <UsersLoader session={session} page={currentUsersPage} search={usersQ} />
+              </Suspense>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-async function CabinetSettingsLoader({ session }: { session: Awaited<ReturnType<typeof requireCabinetSession>> }) {
+async function CliniquesLoader({ session }: { session: Session }) {
+  const cliniques = await listCliniques(session);
+  return <CliniquesManager cliniques={cliniques} />;
+}
+
+async function CabinetSettingsLoader({ session }: { session: Session }) {
   const cabinet = await prisma.cabinet.findUniqueOrThrow({ where: { id: session.user.cabinetId } });
   return (
     <CabinetSettingsForm
@@ -77,32 +116,28 @@ async function CabinetSettingsLoader({ session }: { session: Awaited<ReturnType<
         telephone: cabinet.telephone,
         ordreNum: cabinet.ordreNum ?? "",
         autorisationNum: cabinet.autorisationNum ?? "",
+        moduleObstetrique: cabinet.moduleObstetrique,
       }}
     />
   );
 }
 
-async function UsersLoader({
-  session,
-  page,
-  search,
-}: {
-  session: Awaited<ReturnType<typeof requireCabinetSession>>;
-  page: number;
-  search?: string;
-}) {
-  const { items, totalPages } = await listUsers(session, page, search);
+async function UsersLoader({ session, page, search }: { session: Session; page: number; search?: string }) {
+  const { items, total, totalPages } = await listUsers(session, page, search);
   const buildHref = (p: number) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ tab: "utilisateurs" });
     if (search) params.set("usersQ", search);
     if (p > 1) params.set("usersPage", String(p));
-    const qs = params.toString();
-    return `/settings${qs ? `?${qs}` : ""}`;
+    return `/settings?${params.toString()}`;
   };
   return (
-    <div>
+    <ListLayout
+      total={total}
+      label={total > 1 ? "utilisateurs" : "utilisateur"}
+      note="Comptes ayant accès à votre cabinet."
+    >
       <UsersList users={items} currentUserId={session.user.id} />
       <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />
-    </div>
+    </ListLayout>
   );
 }

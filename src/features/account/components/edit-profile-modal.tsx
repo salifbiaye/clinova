@@ -30,7 +30,7 @@ export function EditProfileButton({
         onClick={() => setOpen(true)}
         aria-label="Modifier mon profil"
         title="Modifier mon profil"
-        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
+        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
       >
         <UserCog size={17} />
       </button>

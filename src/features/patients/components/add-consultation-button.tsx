@@ -1,18 +1,15 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ConsultationModal } from "./consultation-modal";
 
 export function AddConsultationButton({ patientId }: { patientId: string }) {
-  const [show, setShow] = useState(false);
   return (
-    <>
-      <Button variant="ghost" size="sm" onClick={() => setShow(true)}>
-        <Plus size={15} /> Ajouter une consultation
+    <Link href={`/patients/${patientId}/consultations/new`}>
+      <Button variant="ghost" size="sm" type="button">
+        <Plus size={15} />
+        <span className="hidden sm:inline">Ajouter une consultation</span>
+        <span className="sm:hidden">Ajouter</span>
       </Button>
-      {show && <ConsultationModal patientId={patientId} onClose={() => setShow(false)} />}
-    </>
+    </Link>
   );
 }

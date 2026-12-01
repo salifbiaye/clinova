@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { listAllUsers } from "@/features/super-admin/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
+import { ListLayout } from "@/components/ui/list-layout";
 import { SearchInput } from "@/components/ui/search-input";
 import { GlobalUsersList } from "@/features/super-admin/components/global-users-list";
 import { RoleFilterSelect } from "@/features/super-admin/components/role-filter-select";
@@ -35,7 +36,7 @@ export default async function SuperAdminUsersPage({
 }
 
 async function UsersLoader({ page, search, role }: { page: number; search?: string; role?: string }) {
-  const { items, totalPages } = await listAllUsers(page, search, role);
+  const { items, total, totalPages } = await listAllUsers(page, search, role);
   const buildHref = (p: number) => {
     const params = new URLSearchParams();
     if (search) params.set("q", search);
@@ -45,10 +46,14 @@ async function UsersLoader({ page, search, role }: { page: number; search?: stri
     return `/super-admin/users${qs ? `?${qs}` : ""}`;
   };
   return (
-    <div>
+    <ListLayout
+      total={total}
+      label={total > 1 ? "utilisateurs" : "utilisateur"}
+      note="Médecins et secrétaires de tous les cabinets."
+    >
       <GlobalUsersList users={items} />
       <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />
-    </div>
+    </ListLayout>
   );
 }
 

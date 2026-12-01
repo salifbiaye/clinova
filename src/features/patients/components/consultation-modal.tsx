@@ -70,7 +70,7 @@ export function ConsultationModal({ patientId, onClose }: { patientId: string; o
           />
         </Field>
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-x-4">
         <Field label="Poids (kg)">
           <Input
             type="number"

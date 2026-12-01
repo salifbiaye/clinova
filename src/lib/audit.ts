@@ -20,7 +20,13 @@ export type AuditAction =
   | "rdv.update"
   | "rdv.cancel"
   | "attachment.create"
-  | "attachment.delete";
+  | "attachment.delete"
+  | "grossesse.create"
+  | "grossesse.update"
+  | "grossesse.delete"
+  | "clinique.create"
+  | "clinique.update"
+  | "clinique.delete";
 
 /**
  * Écrit une entrée d'audit. Échoue silencieusement (log console) pour ne jamais

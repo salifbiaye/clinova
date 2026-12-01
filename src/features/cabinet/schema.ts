@@ -9,6 +9,7 @@ export const cabinetSchema = z.object({
   telephone: z.string().trim().optional().or(z.literal("")),
   ordreNum: z.string().trim().optional().or(z.literal("")),
   autorisationNum: z.string().trim().optional().or(z.literal("")),
+  moduleObstetrique: z.boolean(),
 });
 
 export type CabinetInput = z.infer<typeof cabinetSchema>;

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { requireCabinetSession } from "@/lib/session";
-import { listPatientsForSelect } from "@/features/patients/queries";
 import { listRendezVousForDay, listRendezVousForWeek } from "@/features/rendez-vous/queries";
 import { mondayOf, todayStr } from "@/features/rendez-vous/date-utils";
 import { PageHeader } from "@/components/ui/page-header";
@@ -41,11 +40,9 @@ async function AgendaLoader({
   dateStr: string;
   viewMode: "day" | "week";
 }) {
-  const [items, patients] = await Promise.all([
+  const items =
     viewMode === "week"
-      ? listRendezVousForWeek(session, mondayOf(dateStr))
-      : listRendezVousForDay(session, dateStr),
-    listPatientsForSelect(session),
-  ]);
-  return <AgendaView dateStr={dateStr} viewMode={viewMode} items={items} patients={patients} />;
+      ? await listRendezVousForWeek(session, mondayOf(dateStr))
+      : await listRendezVousForDay(session, dateStr);
+  return <AgendaView dateStr={dateStr} viewMode={viewMode} items={items} />;
 }

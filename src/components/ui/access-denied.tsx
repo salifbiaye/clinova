@@ -6,11 +6,9 @@ export function AccessDenied({
   message?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center border border-line bg-card px-6 py-16 text-center">
       <ShieldAlert size={32} className="text-danger" />
-      <div className="mt-3 font-display text-xl font-semibold text-ink-900">
-        Accès refusé (403)
-      </div>
+      <div className="mt-3 text-xl font-semibold text-ink-900">Accès refusé (403)</div>
       <p className="mt-1.5 max-w-sm text-sm text-ink-600">{message}</p>
     </div>
   );

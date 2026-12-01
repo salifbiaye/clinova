@@ -19,7 +19,7 @@ export function SignatureButton() {
         onClick={() => setOpen(true)}
         aria-label="Ma signature et cachet"
         title="Ma signature et cachet"
-        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
+        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
       >
         <PenLine size={17} />
       </button>
@@ -125,7 +125,7 @@ export function SignatureModal({ onClose }: { onClose: () => void }) {
           {error}
         </div>
       )}
-      {saved && <div className="mt-3 text-sm font-medium text-pine-light">Enregistré ✓</div>}
+      {saved && <div className="mt-3 text-sm font-medium text-brand-ink">Enregistré ✓</div>}
 
       <div className="mt-4 flex justify-end gap-2.5">
         <Button variant="ghost" onClick={onClose} type="button">

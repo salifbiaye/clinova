@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { ChevronRight, KeyRound, LogOut, Moon, PenLine, Sun, UserCog } from "lucide-react";
 import { Avatar, initials } from "@/components/ui/avatar";
 import { RoleBadge } from "@/components/ui/badge";
 import { useThemeToggle } from "@/components/theme/theme-toggle";
-import { authClient } from "@/lib/auth-client";
+import { LogoutCountdown } from "@/components/nav/logout-countdown";
 import { ChangePasswordModal } from "./change-password-modal";
 import { SignatureModal } from "./signature-modal";
 import { EditProfileSheet } from "./edit-profile-modal";
@@ -55,13 +54,7 @@ export function AccountMenu({
   const [showPassword, setShowPassword] = useState(false);
   const [showSignature, setShowSignature] = useState(false);
   const { isDark, toggle } = useThemeToggle();
-  const router = useRouter();
-
-  async function handleLogout() {
-    await authClient.signOut();
-    router.push("/login");
-    router.refresh();
-  }
+  const [showLogout, setShowLogout] = useState(false);
 
   return (
     <div>
@@ -87,7 +80,7 @@ export function AccountMenu({
           label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
           onClick={toggle}
         />
-        <Row icon={<LogOut size={17} />} label="Déconnexion" onClick={handleLogout} danger />
+        <Row icon={<LogOut size={17} />} label="Déconnexion" onClick={() => setShowLogout(true)} danger />
       </div>
 
       {showProfile && (
@@ -95,6 +88,7 @@ export function AccountMenu({
       )}
       {showPassword && <ChangePasswordModal onClose={() => setShowPassword(false)} />}
       {showSignature && <SignatureModal onClose={() => setShowSignature(false)} />}
+      {showLogout && <LogoutCountdown onCancel={() => setShowLogout(false)} />}
     </div>
   );
 }

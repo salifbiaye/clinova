@@ -1,22 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { DayGrid } from "./day-grid";
 import { WeekGrid } from "./week-grid";
-import { RendezVousModal } from "./rendez-vous-modal";
 import { RendezVousDetailModal } from "./rendez-vous-detail-modal";
 import { shiftDate, mondayOf, todayStr } from "../date-utils";
 import type { RdvItem } from "../types";
 
-type PatientOption = { id: string; nom: string; prenom: string };
-
-function fmtHeure(d: Date) {
-  return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-}
 function fmtDateLabel(dateStr: string) {
   return new Date(`${dateStr}T00:00:00`).toLocaleDateString("fr-FR", {
     weekday: "long",
@@ -36,15 +31,12 @@ export function AgendaView({
   dateStr,
   viewMode,
   items,
-  patients,
 }: {
   dateStr: string;
   viewMode: "day" | "week";
   items: RdvItem[];
-  patients: PatientOption[];
 }) {
   const router = useRouter();
-  const [modal, setModal] = useState<"create" | RdvItem | null>(null);
   const [detail, setDetail] = useState<RdvItem | null>(null);
 
   function goTo(nextDate: string, nextView: "day" | "week" = viewMode) {
@@ -91,7 +83,7 @@ export function AgendaView({
               type="button"
               onClick={() => goTo(dateStr, "day")}
               className={`cursor-pointer rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
-                viewMode === "day" ? "bg-pine text-[#F5F1E4]" : "text-ink-600 hover:bg-paper-dim"
+                viewMode === "day" ? "bg-brand text-white" : "text-ink-600 hover:bg-paper-dim"
               }`}
             >
               Jour
@@ -100,15 +92,18 @@ export function AgendaView({
               type="button"
               onClick={() => goTo(dateStr, "week")}
               className={`cursor-pointer rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
-                viewMode === "week" ? "bg-pine text-[#F5F1E4]" : "text-ink-600 hover:bg-paper-dim"
+                viewMode === "week" ? "bg-brand text-white" : "text-ink-600 hover:bg-paper-dim"
               }`}
             >
               Semaine
             </button>
           </div>
-          <Button onClick={() => setModal("create")} type="button">
-            <Plus size={16} /> Nouveau rendez-vous
-          </Button>
+          <Link href={`/agenda/new?date=${dateStr}`}>
+            <Button type="button">
+              <Plus size={16} /> <span className="hidden sm:inline">Nouveau rendez-vous</span>
+              <span className="sm:hidden">Nouveau</span>
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -125,33 +120,11 @@ export function AgendaView({
         )}
       </div>
 
-      {modal === "create" && (
-        <RendezVousModal patients={patients} defaultDate={dateStr} onClose={() => setModal(null)} />
-      )}
-      {modal && modal !== "create" && (
-        <RendezVousModal
-          patients={patients}
-          defaultDate={dateStr}
-          initial={{
-            id: modal.id,
-            patientId: modal.patient.id,
-            date: modal.date.toISOString().slice(0, 10),
-            heure: fmtHeure(modal.date),
-            duree: modal.duree,
-            motif: modal.motif,
-            notes: modal.notes ?? "",
-          }}
-          onClose={() => setModal(null)}
-        />
-      )}
       {detail && (
         <RendezVousDetailModal
           rdv={detail}
           onClose={() => setDetail(null)}
-          onEdit={() => {
-            setModal(detail);
-            setDetail(null);
-          }}
+          onEdit={() => router.push(`/agenda/${detail.id}/edit`)}
         />
       )}
     </div>

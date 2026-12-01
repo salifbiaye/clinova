@@ -25,21 +25,24 @@ enum RendezVousStatut {
 }
 
 model Cabinet {
-  id              String         @id @default(cuid())
-  nom             String
-  medecin         String
-  specialite      String
-  adresse         String
-  ville           String
-  telephone       String
-  ordreNum        String?
-  autorisationNum String?
-  users           User[]
-  patients        Patient[]
-  auditLogs       AuditLog[]
-  secret          CabinetSecret?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  id                String         @id @default(cuid())
+  nom               String
+  medecin           String
+  specialite        String
+  adresse           String
+  ville             String
+  telephone         String
+  ordreNum          String?
+  autorisationNum   String?
+  // Active le dossier obstétrical (grossesses, accouchement, enfants, post-partum) pour ce cabinet.
+  moduleObstetrique Boolean        @default(false)
+  users             User[]
+  patients          Patient[]
+  cliniques         Clinique[]
+  auditLogs         AuditLog[]
+  secret            CabinetSecret?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 }
 
 model CabinetSecret {
@@ -68,7 +71,15 @@ model Patient {
   contactUrgenceNom       String?
   contactUrgenceTelephone String?
   avatarImage             String? // photo du patient, en data URL base64 (compressée côté client, non chiffrée — même précédent que User.signatureImage)
+  profession              String?
+  situationMatrimoniale   String?
+  email                   String?
+  antecedentsChirurgicaux String? // chiffré
+  antecedentsObstetricaux String? // chiffré
+  cliniqueId              String?
+  clinique                Clinique?           @relation(fields: [cliniqueId], references: [id], onDelete: SetNull)
   keyVersion              Int                 @default(1)
+  grossesses              Grossesse[]
   consultations           Consultation[]
   ordonnances             Ordonnance[]
   certificats             Certificat[]
@@ -80,6 +91,37 @@ model Patient {
 
   @@index([cabinetId])
   @@index([cabinetId, nom, prenom])
+  @@index([cliniqueId])
+}
+
+// Lieu d'exercice du cabinet (ex. une clinique où le médecin consulte) — permet de filtrer les patients.
+model Clinique {
+  id        String    @id @default(cuid())
+  cabinetId String
+  cabinet   Cabinet   @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  nom       String
+  couleur   String    @default("#6A38DC")
+  patients  Patient[]
+  createdAt DateTime  @default(now())
+
+  @@index([cabinetId])
+}
+
+// Une grossesse = un épisode obstétrical (une patiente peut en avoir plusieurs au fil des années).
+// Le détail clinique complet (pré-accouchement, accouchement, enfants, post-partum) est un JSON
+// chiffré dans `data` ; seules les deux dates utiles à l'affichage/tri restent en clair.
+model Grossesse {
+  id               String    @id @default(cuid())
+  patientId        String
+  patient          Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  dpa              DateTime? // date prévue d'accouchement
+  dateAccouchement DateTime?
+  data             String // JSON chiffré
+  keyVersion       Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([patientId])
 }
 
 model Consultation {

@@ -2,67 +2,114 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design system ObstetiCare — style "plat" (angles droits, bordures fines, aucune ombre), inspiré de la
+ * maquette ATS Scan. Toute la palette passe par ces variables : pour changer de couleur de marque
+ * (violet → bleu → vert…), seuls les 4 jetons --brand* de chaque thème ci-dessous sont à modifier.
+ *
+ *   --brand        fond des éléments pleins (boutons, pastille active, avatars)
+ *   --brand-strong survol / appui des éléments pleins
+ *   --brand-soft   fond teinté discret (pastille "info", onglet actif, ligne sélectionnée)
+ *   --brand-ink    texte/icône d'accent sur fond clair ou sombre (liens, valeurs mises en avant)
+ */
 :root {
-  --paper: #FBF9F4;
-  --paper-dim: #F3EFE6;
-  --ink-900: #16241C;
-  --ink-700: #33473A;
-  --ink-600: #5C6E62;
-  --ink-400: #8A9A8F;
-  --line: #DCD6C6;
-  --pine: #1E3B2E;
-  --pine-light: #2E5943;
-  --sage: #7C9A83;
-  --amber: #B9843C;
-  --amber-soft: #EFE0C4;
+  --paper: #F7F6FC;
+  --paper-dim: #EFEDF8;
   --card: #FFFFFF;
-  --danger: #A33B2E;
-  --danger-soft: #FBECE7;
-  --danger-line: #E3C7C0;
+  --line: #E6E3F2;
+
+  --ink-900: #1D1A3A;
+  --ink-700: #3A3660;
+  --ink-600: #66638A;
+  --ink-400: #9794B5;
+
+  --brand: #6A38DC;
+  --brand-strong: #5426BD;
+  --brand-soft: #EEE8FD;
+  --brand-ink: #6A38DC;
+
+  --ok: #1F9D6B;
+  --ok-soft: #E3F6EE;
+  --amber: #B86E0A;
+  --amber-soft: #FDF1DC;
+  --danger: #D23B4A;
+  --danger-soft: #FDE8EA;
+  --danger-line: #F3C4CA;
 }
 
-/* Mode sombre : gris ardoise / bleu nuit clair (inspiré Linear/GitHub dark), pas noir pur.
-   Comme tous les composants consomment ces variables via @theme inline, ce seul bloc suffit
-   à adapter toute l'interface. */
+/* Mode sombre : surfaces quasi noires et neutres, le violet n'apparaît que sur les accents
+   (boutons, éléments actifs, pastilles) — pas de teinte violette sur tout le fond. */
 .dark {
-  --paper: #1B1F27;
-  --paper-dim: #242933;
-  --ink-900: #EEF1F4;
-  --ink-700: #CBD1D8;
-  --ink-600: #9BA4AF;
-  --ink-400: #6E7885;
-  --line: #383F4B;
-  --pine: #2A5240;
-  --pine-light: #4C8A6C;
-  --sage: #8FAD97;
-  --amber: #DCAB6A;
-  --amber-soft: #3F3220;
-  --card: #262C36;
-  --danger: #E58374;
-  --danger-soft: #3B2724;
-  --danger-line: #603A34;
+  --paper: #0E0E12;
+  --paper-dim: #1B1B21;
+  --card: #151519;
+  --line: #27272F;
+
+  --ink-900: #EDEDF1;
+  --ink-700: #CDCDD5;
+  --ink-600: #A0A0AB;
+  --ink-400: #6D6D79;
+
+  --brand: #7C54EE;
+  --brand-strong: #8F6BF3;
+  --brand-soft: #231C3D;
+  --brand-ink: #A98EF8;
+
+  --ok: #4CC38F;
+  --ok-soft: #14302A;
+  --amber: #E0A94F;
+  --amber-soft: #3A2D14;
+  --danger: #F0808C;
+  --danger-soft: #3A1F26;
+  --danger-line: #5C2F38;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-dim: var(--paper-dim);
+  --color-card: var(--card);
+  --color-line: var(--line);
   --color-ink-900: var(--ink-900);
   --color-ink-700: var(--ink-700);
   --color-ink-600: var(--ink-600);
   --color-ink-400: var(--ink-400);
-  --color-line: var(--line);
-  --color-pine: var(--pine);
-  --color-pine-light: var(--pine-light);
-  --color-sage: var(--sage);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
-  --color-card: var(--card);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-line: var(--danger-line);
-  --font-display: var(--font-display);
+  --font-display: var(--font-body);
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
+}
+
+/* Angles droits partout : toutes les classes rounded-* (sauf rounded-full, réservé aux avatars et
+   pastilles-icônes circulaires) pointent sur 0. Pour adoucir le style plus tard, il suffit de
+   remettre une valeur (ex. 0.375rem) sur --radius-lg / --radius-md ci-dessous. */
+@theme {
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+
+  /* Aucune ombre : la hiérarchie vient des bordures fines et des fonds. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
 }
 
 body {
@@ -73,6 +120,12 @@ body {
 
 ::placeholder {
   color: var(--ink-400);
+}
+
+/* Barres de défilement discrètes, comme la maquette. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 /* Le fond auto-rempli (autofill) de Chrome ignore `background-color` et peint son propre fond
@@ -110,15 +163,14 @@ input:-webkit-autofill:active {
   align-items: center;
   gap: 0.5rem;
   width: 100%;
-  border-radius: 0.5rem;
   border: 1px solid var(--line);
   background: var(--card);
   padding: 0.625rem 0.75rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .phone-field.PhoneInput:has(.PhoneInputInput:focus) {
-  border-color: var(--pine-light);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pine-light) 35%, transparent);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
 }
 .phone-field .PhoneInputCountry {
   display: flex;
@@ -142,4 +194,123 @@ input:-webkit-autofill:active {
   background: transparent;
   color: var(--ink-900);
   font-size: 15px;
+}
+
+/* Loader : barres animées façon histogramme (mêmes proportions que l'illustration "papier"). */
+@keyframes loader-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.loader-bar {
+  animation: loader-bar 1s ease-in-out infinite;
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-bar {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+
+/* Mobile "app" feel : pas de défilement horizontal parasite, pas de flash gris au tap,
+   pas de rebond de défilement qui entraîne la barre de navigation. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  /* Le défilement de la page se fait sur <html> : c'est ici qu'il faut couper l'effet « élastique »
+     (pavé tactile, iOS), sinon on peut tirer la page au-delà du haut et du bas et voir du vide. */
+  overscroll-behavior: none;
+  background: var(--paper);
+}
+body {
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+
+/* Transition entre étapes de formulaire (voir StepTransition) : sortie rapide, entrée en douceur
+   depuis le côté de la direction de navigation. */
+@keyframes step-out-fwd { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes step-out-back { to { opacity: 0; transform: translateX(24px); } }
+@keyframes step-in-fwd { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes step-in-back { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+.step-panel[data-phase="out"][data-dir="fwd"] { animation: step-out-fwd 160ms ease-in both; }
+.step-panel[data-phase="out"][data-dir="back"] { animation: step-out-back 160ms ease-in both; }
+.step-panel[data-phase="in"][data-dir="fwd"] { animation: step-in-fwd 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.step-panel[data-phase="in"][data-dir="back"] { animation: step-in-back 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Les champs de l'étape apparaissent en cascade légère. */
+@keyframes field-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.step-panel[data-phase="in"] label {
+  animation: field-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.step-panel[data-phase="in"] label:nth-of-type(2) { animation-delay: 40ms; }
+.step-panel[data-phase="in"] label:nth-of-type(3) { animation-delay: 80ms; }
+.step-panel[data-phase="in"] label:nth-of-type(4) { animation-delay: 120ms; }
+.step-panel[data-phase="in"] label:nth-of-type(5) { animation-delay: 160ms; }
+.step-panel[data-phase="in"] label:nth-of-type(n + 6) { animation-delay: 200ms; }
+
+/* Pastille de l'étape qui vient d'être validée / activée. */
+@keyframes stepper-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.stepper-pop { animation: stepper-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .step-panel, .step-panel label, .stepper-pop { animation: none !important; }
+}
+
+/* Contenu d'un onglet : apparition douce à chaque changement d'onglet. */
+@keyframes tab-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tab-panel { animation: tab-panel-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .tab-panel { animation: none; } }
+
+/* Contrôles natifs (flèches des champs numériques, icônes calendrier/horloge, barres de défilement) :
+   le navigateur les dessine selon `color-scheme`, sinon ils restent clairs en mode sombre. */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+/* ── Icônes de navigation animées (voir components/nav/nav-icon-anim.ts) ──
+   Jouées au survol de l'entrée, et une fois quand elle devient active (l'icône est re-montée). */
+@keyframes nav-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.22) rotate(-4deg); } 70% { transform: scale(0.94); } }
+@keyframes nav-hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-4px); } 60% { transform: translateY(0); } 78% { transform: translateY(-1.5px); } }
+@keyframes nav-swing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } }
+@keyframes nav-tilt { 0%, 100% { transform: rotate(0) translateY(0); } 30% { transform: rotate(-10deg) translateY(-2px); } 65% { transform: rotate(6deg); } }
+@keyframes nav-stamp { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-4px) scale(1.05); } 55% { transform: translateY(2px) scale(1.08, 0.82); } 75% { transform: translateY(0) scale(1); } }
+@keyframes nav-spin { from { transform: rotate(0); } to { transform: rotate(180deg); } }
+@keyframes nav-rise { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-3px) scale(1.12); } }
+@keyframes nav-buzz { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-2px); } 40% { transform: translateX(2px); } 60% { transform: translateX(-1.5px); } 80% { transform: translateX(1px); } }
+
+.nav-icon { display: inline-flex; }
+.nav-icon[data-anim="swing"] { transform-origin: 50% 10%; }
+.nav-icon[data-anim="stamp"] { transform-origin: 50% 100%; }
+.group:hover .nav-icon, .nav-icon[data-active="true"] { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.group:hover .nav-icon[data-anim="pop"], .nav-icon[data-active="true"][data-anim="pop"] { animation-name: nav-pop; }
+.group:hover .nav-icon[data-anim="hop"], .nav-icon[data-active="true"][data-anim="hop"] { animation-name: nav-hop; }
+.group:hover .nav-icon[data-anim="swing"], .nav-icon[data-active="true"][data-anim="swing"] { animation-name: nav-swing; animation-timing-function: ease-in-out; animation-duration: 0.8s; }
+.group:hover .nav-icon[data-anim="tilt"], .nav-icon[data-active="true"][data-anim="tilt"] { animation-name: nav-tilt; }
+.group:hover .nav-icon[data-anim="stamp"], .nav-icon[data-active="true"][data-anim="stamp"] { animation-name: nav-stamp; animation-timing-function: ease-out; }
+.group:hover .nav-icon[data-anim="spin"], .nav-icon[data-active="true"][data-anim="spin"] { animation-name: nav-spin; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); animation-duration: 0.9s; }
+.group:hover .nav-icon[data-anim="rise"], .nav-icon[data-active="true"][data-anim="rise"] { animation-name: nav-rise; }
+.group:hover .nav-icon[data-anim="buzz"], .nav-icon[data-active="true"][data-anim="buzz"] { animation-name: nav-buzz; animation-timing-function: linear; animation-duration: 0.45s; }
+
+/* ── Illustration « feuilles » (ui/paper-illustration.tsx) : flotte doucement, barres qui montent,
+   badge « + » qui respire. ── */
+@keyframes paper-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes paper-back { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2.5deg); } }
+@keyframes paper-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes paper-badge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes paper-title { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.paper-illu { animation: paper-float 4s ease-in-out infinite; }
+.paper-illu .paper-back { transform-box: fill-box; transform-origin: 50% 100%; animation: paper-back 4s ease-in-out infinite; }
+.paper-illu .paper-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: paper-bar 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.paper-illu .paper-bar:nth-of-type(2) { animation-delay: 0.12s; }
+.paper-illu .paper-bar:nth-of-type(3) { animation-delay: 0.24s; }
+.paper-illu .paper-title { transform-box: fill-box; transform-origin: 0 50%; animation: paper-title 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.paper-illu .paper-badge { transform-box: fill-box; transform-origin: 50% 50%; animation: paper-badge 2.4s 0.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-icon, .group:hover .nav-icon, .paper-illu, .paper-illu * { animation: none !important; }
 }

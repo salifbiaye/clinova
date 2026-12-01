@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { listCabinets } from "@/features/super-admin/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
+import { ListLayout } from "@/components/ui/list-layout";
 import { SearchInput } from "@/components/ui/search-input";
 import { CabinetsList } from "@/features/super-admin/components/cabinets-list";
 import { AddCabinetButton } from "@/features/super-admin/components/add-cabinet-button";
@@ -33,7 +34,7 @@ export default async function CabinetsPage({
 }
 
 async function CabinetsLoader({ page, search }: { page: number; search?: string }) {
-  const { items, totalPages } = await listCabinets(page, search);
+  const { items, total, totalPages } = await listCabinets(page, search);
   const buildHref = (p: number) => {
     const params = new URLSearchParams();
     if (search) params.set("q", search);
@@ -42,10 +43,14 @@ async function CabinetsLoader({ page, search }: { page: number; search?: string 
     return `/super-admin/cabinets${qs ? `?${qs}` : ""}`;
   };
   return (
-    <div>
+    <ListLayout
+      total={total}
+      label={total > 1 ? "cabinets" : "cabinet"}
+      note="Chaque cabinet a ses propres données, chiffrées séparément."
+    >
       <CabinetsList cabinets={items} />
       <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />
-    </div>
+    </ListLayout>
   );
 }
 

@@ -42,3 +42,9 @@ CLAUDE.md
 next-env.d.ts
 
 /src/generated/prisma
+
+# Démo vidéo (captures, comptes de démonstration générés)
+/presentation/demo/.frames*
+/presentation/demo/.profile
+/presentation/demo/shots
+/presentation/demo/*.local.json

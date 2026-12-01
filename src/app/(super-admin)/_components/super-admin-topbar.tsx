@@ -1,28 +1,35 @@
-import { Avatar, initials } from "@/components/ui/avatar";
+import { LogoLockup } from "@/components/ui/logo";
 import { RoleBadge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { ChangePasswordButton } from "@/features/account/components/change-password-modal";
-import { LogoutButton } from "@/components/nav/logout-button";
+import { UserMenu } from "@/components/nav/user-menu";
 
-export function SuperAdminTopbar({ name }: { name: string }) {
-  const [prenom, ...rest] = name.split(" ");
+export function SuperAdminTopbar({
+  userId,
+  name,
+  email,
+  image,
+}: {
+  userId: string;
+  name: string;
+  email: string;
+  image?: string | null;
+}) {
   return (
     <header
-      className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur sm:px-8 sm:py-4"
+      id="app-topbar"
+      className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-card/95 px-4 py-3 backdrop-blur sm:px-8"
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
     >
-      <div className="font-display text-base font-semibold text-ink-900 md:hidden">Clinova</div>
-      <div className="hidden items-center gap-2 md:flex">
-        <RoleBadge role="SUPER_ADMIN" />
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="hidden text-right sm:block">
-          <div className="text-sm font-medium text-ink-900">{name}</div>
+      <div className="group/left flex min-w-0 items-center">
+        <LogoLockup height={30} className="md:hidden" />
+        <div data-crumb-slot className="min-w-0" />
+        <div className="hidden items-center gap-2 group-has-[[data-crumb-slot]:not(:empty)]/left:hidden md:flex">
+          <RoleBadge role="SUPER_ADMIN" />
         </div>
-        <Avatar label={initials(rest.join(" ") || prenom, prenom)} size="sm" />
+      </div>
+      <div className="flex items-center gap-2">
         <ThemeToggle />
-        <ChangePasswordButton />
-        <LogoutButton />
+        <UserMenu userId={userId} name={name} email={email} role="SUPER_ADMIN" image={image} canEditProfile={false} />
       </div>
     </header>
   );

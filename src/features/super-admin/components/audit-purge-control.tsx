@@ -60,7 +60,7 @@ export function AuditPurgeControl({ totalCount }: { totalCount: number }) {
         </Button>
       </div>
       {result !== null && (
-        <div className="mt-2.5 text-xs font-medium text-pine-light">{result} entrée(s) supprimée(s).</div>
+        <div className="mt-2.5 text-xs font-medium text-brand-ink">{result} entrée(s) supprimée(s).</div>
       )}
       {error && <div className="mt-2.5 text-xs text-danger">{error}</div>}
 

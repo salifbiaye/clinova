@@ -88,7 +88,7 @@ export function CreateCabinetModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Nouveau cabinet" onClose={onClose}>
       <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500">Cabinet</div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
         <Field label="Nom du cabinet">
           <Input value={form.nom} onChange={set("nom")} />
         </Field>
@@ -118,7 +118,7 @@ export function CreateCabinetModal({ onClose }: { onClose: () => void }) {
       <div className="mt-5 mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500">
         Compte médecin (connexion)
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
         <Field label="Nom complet">
           <Input value={form.medecinName} onChange={handleMedecinNameChange} />
         </Field>

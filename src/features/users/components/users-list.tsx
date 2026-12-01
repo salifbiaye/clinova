@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
@@ -7,24 +8,25 @@ import { Avatar, initials } from "@/components/ui/avatar";
 import { RoleBadge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { DataList, DataRow } from "@/components/ui/data-list";
 import { toastSuccess, toastError } from "@/lib/toast";
 import { deleteUser } from "../actions";
-import { EditUserModal } from "./edit-user-modal";
+
+const COLS = "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,2fr)_150px_88px]";
 
 type UserRow = { id: string; name: string; email: string; role: string; image?: string | null };
 
 export function UsersList({ users, currentUserId }: { users: UserRow[]; currentUserId: string }) {
   return (
-    <div className="flex flex-col gap-2">
+    <DataList cols={COLS} headers={["Utilisateur", "Rôle", ""]}>
       {users.map((u) => (
         <UserRowItem key={u.id} user={u} isSelf={u.id === currentUserId} />
       ))}
-    </div>
+    </DataList>
   );
 }
 
 function UserRowItem({ user, isSelf }: { user: UserRow; isSelf: boolean }) {
-  const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -47,41 +49,42 @@ function UserRowItem({ user, isSelf }: { user: UserRow; isSelf: boolean }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-card px-4 py-3 sm:flex-row sm:items-center sm:gap-3">
-      <div className="flex flex-1 items-center gap-3">
+    <DataRow cols={COLS}>
+      <div className="flex min-w-0 items-center gap-3">
         <Avatar
           label={initials(user.name.split(" ").slice(-1)[0] ?? "", user.name.split(" ")[0] ?? "")}
           src={user.image}
           size="sm"
         />
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-semibold text-ink-900">{user.name}</div>
+          <div className="truncate font-semibold">{user.name}</div>
           <div className="truncate text-[12.5px] text-ink-600">{user.email}</div>
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => setShowEdit(true)}
+      <div className="hidden items-center gap-2 sm:flex">
+        <RoleBadge role={user.role} />
+        {isSelf && <span className="text-[12px] text-ink-600">(vous)</span>}
+      </div>
+      <div className="flex items-center justify-end gap-1">
+        <Link
+          href={`/settings/users/${user.id}/edit`}
           aria-label="Modifier"
-          title="Modifier le nom/email"
-          className="cursor-pointer rounded-lg p-1.5 text-ink-500 transition-colors duration-200 hover:bg-paper-dim"
+          title="Modifier"
+          className="cursor-pointer rounded-full p-2 text-ink-600 transition-colors duration-200 hover:bg-paper-dim hover:text-ink-900"
         >
-          <Pencil size={14} />
-        </button>
+          <Pencil size={15} />
+        </Link>
         {!isSelf && (
           <button
             onClick={() => setShowDelete(true)}
             aria-label="Supprimer"
             title="Supprimer cet utilisateur"
-            className="cursor-pointer rounded-lg p-1.5 text-ink-500 transition-colors duration-200 hover:bg-danger-soft hover:text-danger"
+            className="cursor-pointer rounded-full p-2 text-ink-600 transition-colors duration-200 hover:bg-danger-soft hover:text-danger"
           >
-            <Trash2 size={14} />
+            <Trash2 size={15} />
           </button>
         )}
-        <RoleBadge role={user.role} />
-        {isSelf && <span className="text-[12px] text-ink-500">(vous)</span>}
       </div>
-      {showEdit && <EditUserModal user={user} onClose={() => setShowEdit(false)} />}
       {showDelete && (
         <Modal title="Supprimer cet utilisateur" onClose={() => setShowDelete(false)}>
           <p className="text-sm text-ink-700">
@@ -89,7 +92,7 @@ function UserRowItem({ user, isSelf }: { user: UserRow; isSelf: boolean }) {
             Cette action est irréversible.
           </p>
           {error && (
-            <div className="mt-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger">
+            <div className="mt-3 border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger">
               {error}
             </div>
           )}
@@ -103,6 +106,6 @@ function UserRowItem({ user, isSelf }: { user: UserRow; isSelf: boolean }) {
           </div>
         </Modal>
       )}
-    </div>
+    </DataRow>
   );
 }

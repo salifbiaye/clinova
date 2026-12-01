@@ -80,8 +80,8 @@ export function CertificatForm({
   }
 
   return (
-    <div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="border border-line bg-card p-6 sm:p-8">
+      <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Patient">
           <PatientCombobox patients={patients} value={patientId} onChange={handlePatientChange} />
         </Field>
@@ -96,7 +96,7 @@ export function CertificatForm({
         </div>
       )}
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mt-1 grid grid-cols-1 gap-x-5 sm:grid-cols-3">
         <Field label="Type de certificat">
           <Select value={certType} onChange={(e) => handleTypeChange(e.target.value)}>
             {CERT_TYPES.map((c) => (

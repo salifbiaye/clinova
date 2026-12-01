@@ -7,21 +7,28 @@ import type { CabinetSession } from "@/lib/session";
 const PATIENTS_PAGE_SIZE = 10;
 const CONSULTATIONS_PAGE_SIZE = 8;
 
-export async function listPatients(session: CabinetSession, search?: string, page = 1) {
-  const where = search
-    ? {
-        OR: [
-          { nom: { contains: search, mode: "insensitive" as const } },
-          { prenom: { contains: search, mode: "insensitive" as const } },
-        ],
-      }
-    : undefined;
+export async function listPatients(session: CabinetSession, search?: string, page = 1, cliniqueId?: string) {
+  const where = {
+    ...(search
+      ? {
+          OR: [
+            { nom: { contains: search, mode: "insensitive" as const } },
+            { prenom: { contains: search, mode: "insensitive" as const } },
+            { telephone: { contains: search.replace(/\s+/g, "") } },
+          ],
+        }
+      : {}),
+    ...(cliniqueId ? { cliniqueId } : {}),
+  };
 
   const [items, total] = await Promise.all([
     scopedPatients(session.user.cabinetId).findMany({
       where,
       orderBy: { nom: "asc" },
-      include: { _count: { select: { consultations: true } } },
+      include: {
+        _count: { select: { consultations: true } },
+        clinique: { select: { nom: true, couleur: true } },
+      },
       skip: (page - 1) * PATIENTS_PAGE_SIZE,
       take: PATIENTS_PAGE_SIZE,
     }),
@@ -66,6 +73,8 @@ export async function getPatientDetail(session: CabinetSession, id: string) {
     allergies: decryptFieldOrNull(patient.allergies, dek, cabinetId),
     antecedents: decryptFieldOrNull(patient.antecedents, dek, cabinetId),
     traitementsEnCours: decryptFieldOrNull(patient.traitementsEnCours, dek, cabinetId),
+    antecedentsChirurgicaux: decryptFieldOrNull(patient.antecedentsChirurgicaux, dek, cabinetId),
+    antecedentsObstetricaux: decryptFieldOrNull(patient.antecedentsObstetricaux, dek, cabinetId),
   };
 }
 

@@ -1,7 +1,10 @@
 import { Empty } from "@/components/ui/empty";
 import { RoleBadge } from "@/components/ui/badge";
 import { Avatar, initials } from "@/components/ui/avatar";
+import { DataList, DataRow } from "@/components/ui/data-list";
 import { fmtDate } from "@/lib/format";
+
+const COLS = "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_120px_150px]";
 
 type InactiveUser = {
   id: string;
@@ -19,32 +22,29 @@ export function InactiveUsersList({ users }: { users: InactiveUser[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <DataList cols={COLS} headers={["Utilisateur", "Cabinet", "Rôle", "Dernière connexion"]}>
       {users.map((u) => (
-        <div
-          key={u.id}
-          className="flex flex-col gap-2 rounded-xl border border-line bg-card px-4 py-3 sm:flex-row sm:items-center sm:gap-3"
-        >
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+        <DataRow key={u.id} cols={COLS}>
+          <div className="flex min-w-0 items-center gap-3">
             <Avatar
               label={initials(u.name.split(" ").slice(-1)[0] ?? "", u.name.split(" ")[0] ?? "")}
               src={u.image}
               size="sm"
             />
             <div className="min-w-0">
-              <div className="truncate text-[14px] font-semibold text-ink-900">{u.name}</div>
+              <div className="truncate font-semibold">{u.name}</div>
               <div className="truncate text-[12.5px] text-ink-600">{u.email}</div>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <span className="text-[12.5px] text-ink-500">{u.cabinet?.nom ?? "—"}</span>
+          <div className="hidden truncate text-ink-700 sm:block">{u.cabinet?.nom ?? "—"}</div>
+          <div className="hidden sm:block">
             <RoleBadge role={u.role} />
-            <span className="text-[12px] text-ink-400">
-              {u.lastSeen ? `Vu le ${fmtDate(u.lastSeen)}` : "Jamais connecté"}
-            </span>
           </div>
-        </div>
+          <div className="text-[12px] text-ink-600 sm:text-[13px]">
+            {u.lastSeen ? fmtDate(u.lastSeen) : "Jamais connecté"}
+          </div>
+        </DataRow>
       ))}
-    </div>
+    </DataList>
   );
 }

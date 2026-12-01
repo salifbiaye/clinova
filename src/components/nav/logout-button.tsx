@@ -16,7 +16,7 @@ export function LogoutButton() {
       }}
       aria-label="Déconnexion"
       title="Déconnexion"
-      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
+      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
     >
       <LogOut size={17} />
     </button>

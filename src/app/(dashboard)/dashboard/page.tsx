@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { StatCards } from "@/features/dashboard/components/stat-cards";
 import { ActivityChart } from "@/features/dashboard/components/activity-chart";
-import { PatientRow } from "@/features/patients/components/patient-row";
+import { PatientTable } from "@/features/patients/components/patient-row";
 
 export default async function DashboardPage() {
   const session = await requireCabinetSession();
@@ -27,27 +27,28 @@ export default async function DashboardPage() {
         </Suspense>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2.5">
-        <Link href="/patients">
-          <Button>
+      {/* Mobile : grille 2 colonnes (action principale pleine largeur) ; desktop : rangée. */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+        <Link href="/patients/new" className="col-span-2 block sm:col-span-1">
+          <Button className="w-full sm:w-auto">
             <Plus size={16} /> Nouveau patient
           </Button>
         </Link>
-        <Link href="/agenda">
-          <Button variant="ghost">
-            <CalendarDays size={16} /> Nouveau rendez-vous
+        <Link href="/agenda" className={session.user.role === "MEDECIN" ? "block" : "col-span-2 block sm:col-span-1"}>
+          <Button variant="ghost" className="w-full px-3 text-[13px] sm:w-auto sm:px-5 sm:text-sm">
+            <CalendarDays size={16} className="shrink-0" /> <span className="sm:hidden">Rendez-vous</span><span className="hidden sm:inline">Nouveau rendez-vous</span>
           </Button>
         </Link>
         {session.user.role === "MEDECIN" && (
           <>
-            <Link href="/ordonnances">
-              <Button variant="ghost">
-                <FileText size={16} /> Nouvelle ordonnance
+            <Link href="/ordonnances" className="block">
+              <Button variant="ghost" className="w-full px-3 text-[13px] sm:w-auto sm:px-5 sm:text-sm">
+                <FileText size={16} className="shrink-0" /> <span className="sm:hidden">Ordonnance</span><span className="hidden sm:inline">Nouvelle ordonnance</span>
               </Button>
             </Link>
-            <Link href="/certificats">
-              <Button variant="ghost">
-                <Stamp size={16} /> Nouveau certificat
+            <Link href="/certificats" className="col-span-2 block sm:col-span-1">
+              <Button variant="ghost" className="w-full px-3 text-[13px] sm:w-auto sm:px-5 sm:text-sm">
+                <Stamp size={16} className="shrink-0" /> <span className="sm:hidden">Certificat</span><span className="hidden sm:inline">Nouveau certificat</span>
               </Button>
             </Link>
           </>
@@ -88,11 +89,7 @@ async function RecentPatientsLoader({ session }: { session: Awaited<ReturnType<t
     return <Empty title="Aucun patient pour l'instant" note="Ajoutez votre premier patient depuis l'onglet Patients." />;
   }
   return (
-    <div className="flex flex-col gap-2.5">
-      {patients.map((p) => (
-        <PatientRow key={p.id} patient={p} />
-      ))}
-    </div>
+    <PatientTable patients={patients} />
   );
 }
 

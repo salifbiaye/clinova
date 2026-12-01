@@ -4,6 +4,16 @@ export function initials(nom: string, prenom: string) {
   return `${(prenom || "?")[0] || ""}${(nom || "?")[0] || ""}`.toUpperCase();
 }
 
+// Pastilles colorées (comme les avatars de la maquette) : la couleur est déduite des initiales,
+// donc stable d'un affichage à l'autre, et ça aide à repérer une personne d'un coup d'œil en liste.
+const AVATAR_COLORS = ["#6A38DC", "#1F9D6B", "#E08A2E", "#D6437C", "#3B82E8", "#0F9EB3"];
+
+function colorFor(label: string) {
+  let hash = 0;
+  for (const ch of label) hash = (hash + ch.charCodeAt(0)) % 997;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
 export function Avatar({
   label,
   src,
@@ -20,10 +30,8 @@ export function Avatar({
   }
   return (
     <div
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-pine font-display text-[#F5F1E4]",
-        sizes[size]
-      )}
+      className={cn("flex shrink-0 items-center justify-center rounded-full font-semibold text-white", sizes[size])}
+      style={{ background: colorFor(label) }}
     >
       {label}
     </div>

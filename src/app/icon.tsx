@@ -1,21 +1,9 @@
 import { ImageResponse } from "next/og";
-import { getAppIconDataUri } from "@/lib/app-icon";
+import { appIconElement } from "@/lib/app-icon-element";
 
-export const size = { width: 32, height: 32 };
+export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
 export default function Icon() {
-  return new ImageResponse(
-    (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={getAppIconDataUri()}
-        width={size.width}
-        height={size.height}
-        style={{ borderRadius: "50%", objectFit: "cover" }}
-        alt=""
-      />
-    ),
-    size
-  );
+  return new ImageResponse(appIconElement(size.width, { inset: 0.04, radius: 14 }), size);
 }

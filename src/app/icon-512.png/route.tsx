@@ -1,18 +1,6 @@
 import { ImageResponse } from "next/og";
-import { getAppIconDataUri } from "@/lib/app-icon";
+import { appIconElement } from "@/lib/app-icon-element";
 
 export async function GET() {
-  return new ImageResponse(
-    (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={getAppIconDataUri()}
-        width={512}
-        height={512}
-        style={{ borderRadius: "50%", objectFit: "cover" }}
-        alt=""
-      />
-    ),
-    { width: 512, height: 512 }
-  );
+  return new ImageResponse(appIconElement(512, { inset: 0.14 }), { width: 512, height: 512 });
 }

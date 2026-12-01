@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, IBM_Plex_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "react-hot-toast";
 import { ServiceWorkerRegister } from "@/components/theme/sw-register";
 import "./globals.css";
-
-const fraunces = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
 
 const inter = Inter({
   variable: "--font-body",
@@ -24,19 +18,19 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Clinova",
-  description: "Clinova — plateforme de gestion de cabinet médical",
+  title: "ObstetiCare",
+  description: "ObstetiCare — plateforme de gestion de cabinet médical",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Clinova",
+    title: "ObstetiCare",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FBF9F4" },
-    { media: "(prefers-color-scheme: dark)", color: "#1B1F27" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0E12" },
   ],
   // Sans ça, env(safe-area-inset-*) vaut toujours 0 en PWA installée : le contenu passerait
   // sous l'encoche/la barre de statut sur téléphone (voir Topbar/BottomNav qui en dépendent).
@@ -60,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${fraunces.variable} ${inter.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${plexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-body bg-paper text-ink-900">

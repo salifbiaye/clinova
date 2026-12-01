@@ -1,18 +1,13 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CreateUserModal } from "./create-user-modal";
 
 export function AddUserButton() {
-  const [show, setShow] = useState(false);
   return (
-    <>
-      <Button size="sm" onClick={() => setShow(true)} aria-label="Nouvel utilisateur">
-        <Plus size={15} /> <span className="hidden sm:inline">Nouvel utilisateur</span>
+    <Link href="/settings/users/new">
+      <Button size="sm" type="button" aria-label="Nouvelle secrétaire">
+        <Plus size={15} /> <span className="hidden sm:inline">Nouvelle secrétaire</span>
       </Button>
-      {show && <CreateUserModal onClose={() => setShow(false)} />}
-    </>
+    </Link>
   );
 }

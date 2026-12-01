@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "@/lib/prisma";
-import { sendMail } from "@/lib/mailer";
+import { sendResetPasswordEmail } from "@/lib/mailer";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -22,16 +22,7 @@ export const auth = betterAuth({
     disableSignUp: true,
     resetPasswordTokenExpiresIn: 60 * 60, // 1 heure
     sendResetPassword: async ({ user, url }) => {
-      await sendMail({
-        to: user.email,
-        subject: "Réinitialisation de votre mot de passe — Clinova",
-        html: `
-          <p>Bonjour ${user.name},</p>
-          <p>Une demande de réinitialisation de mot de passe a été effectuée pour votre compte.</p>
-          <p><a href="${url}">Cliquez ici pour choisir un nouveau mot de passe</a> (lien valable 1 heure).</p>
-          <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.</p>
-        `,
-      });
+      await sendResetPasswordEmail({ to: user.email, name: user.name, url });
     },
   },
   session: {

@@ -6,11 +6,16 @@ import { Paperclip, FileText, Image as ImageIcon, Download, Trash2, Upload } fro
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Modal } from "@/components/ui/modal";
+import { Badge } from "@/components/ui/badge";
+import { DataList, DataRow } from "@/components/ui/data-list";
 import { triggerDownload } from "@/lib/download";
-import { fmtBytes } from "@/lib/format";
+import { fmtBytes, fmtDate } from "@/lib/format";
 import { toastSuccess, toastError } from "@/lib/toast";
 import { uploadAttachment, deleteAttachment } from "../actions";
-import { ALLOWED_ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES } from "../schema";
+import { userMessage } from "@/lib/error-message";
+import { ALLOWED_ATTACHMENT_EXTENSIONS, ALLOWED_ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES } from "../schema";
+
+const COLS = "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,2.2fr)_80px_90px_120px_96px]";
 
 type Attachment = {
   id: string;
@@ -42,8 +47,16 @@ export function AttachmentList({
     e.target.value = "";
     if (!file) return;
     setError(null);
+    if (!ALLOWED_ATTACHMENT_TYPES.includes(file.type)) {
+      const message = "Format non pris en charge. Envoyez un PDF ou une image (JPG, PNG ou WebP).";
+      setError(message);
+      toastError(message);
+      return;
+    }
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      setError("Fichier trop volumineux (10 Mo maximum).");
+      const message = `« ${file.name} » fait ${fmtBytes(file.size)} : la limite est de 10 Mo par fichier.`;
+      setError(message);
+      toastError(message);
       return;
     }
     const formData = new FormData();
@@ -54,7 +67,7 @@ export function AttachmentList({
         toastSuccess("Pièce jointe ajoutée.");
         router.refresh();
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Échec de l'envoi. Réessayez.";
+        const message = userMessage(err, "L'envoi du fichier a échoué. Réessayez dans un instant.");
         setError(message);
         toastError(message);
       }
@@ -66,7 +79,9 @@ export function AttachmentList({
     try {
       await triggerDownload(`/api/attachments/${a.id}`);
     } catch {
-      setError("Téléchargement impossible.");
+      const message = "Le téléchargement a échoué. Réessayez dans un instant.";
+      setError(message);
+      toastError(message);
     } finally {
       setDownloadingId(null);
     }
@@ -81,8 +96,9 @@ export function AttachmentList({
         setToDelete(null);
         router.refresh();
       } catch {
-        setError("Suppression impossible.");
-        toastError("Suppression impossible.");
+        const message = "La suppression a échoué. Réessayez dans un instant.";
+        setError(message);
+        toastError(message);
       }
     });
   }
@@ -118,44 +134,54 @@ export function AttachmentList({
         {items.length === 0 ? (
           <Empty title="Aucune pièce jointe" note="PDF ou image, 10 Mo maximum par fichier." />
         ) : (
-          <div className="flex flex-col gap-2">
-            {items.map((a) => (
-              <div key={a.id} className="flex items-center gap-3 rounded-xl border border-line bg-card p-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-paper-dim text-ink-500">
-                  {a.mimeType === "application/pdf" ? (
-                    <FileText size={16} />
-                  ) : (
-                    <ImageIcon size={16} />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13.5px] font-medium text-ink-900">{a.nom}</div>
-                  <div className="text-xs text-ink-500">{fmtBytes(a.tailleOctets)}</div>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  type="button"
-                  aria-label="Télécharger"
-                  disabled={downloadingId === a.id}
-                  onClick={() => handleDownload(a)}
-                >
-                  <Download size={14} />
-                </Button>
-                {canDelete && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    type="button"
-                    aria-label="Supprimer"
-                    onClick={() => setToDelete(a)}
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                )}
-              </div>
-            ))}
-          </div>
+          <DataList cols={COLS} headers={["Fichier", "Type", "Taille", "Ajouté le", ""]}>
+            {items.map((a) => {
+              const isPdf = a.mimeType === "application/pdf";
+              return (
+                <DataRow key={a.id} cols={COLS}>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center bg-brand-soft text-brand-ink">
+                      {isPdf ? <FileText size={18} /> : <ImageIcon size={18} />}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold">{a.nom}</div>
+                      <div className="text-[12px] text-ink-600 sm:hidden">
+                        {fmtBytes(a.tailleOctets)} · {fmtDate(a.createdAt)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="hidden sm:block">
+                    <Badge tone={isPdf ? "danger" : "info"}>{isPdf ? "PDF" : "Image"}</Badge>
+                  </div>
+                  <div className="hidden text-ink-700 sm:block">{fmtBytes(a.tailleOctets)}</div>
+                  <div className="hidden font-mono text-[12.5px] text-ink-700 sm:block">{fmtDate(a.createdAt)}</div>
+                  <div className="flex items-center justify-end gap-1.5">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      aria-label={`Télécharger ${a.nom}`}
+                      disabled={downloadingId === a.id}
+                      onClick={() => handleDownload(a)}
+                    >
+                      <Download size={14} />
+                    </Button>
+                    {canDelete && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        type="button"
+                        aria-label={`Supprimer ${a.nom}`}
+                        onClick={() => setToDelete(a)}
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    )}
+                  </div>
+                </DataRow>
+              );
+            })}
+          </DataList>
         )}
       </div>
 

@@ -98,7 +98,7 @@ function SummaryCard({
 }) {
   return (
     <div className="rounded-2xl border border-line bg-card p-4 sm:p-5">
-      <Icon size={18} className="text-pine-light" />
+      <Icon size={18} className="text-brand-ink" />
       <div className="mt-2.5 font-display text-lg font-semibold text-ink-900">{value}</div>
       <div className="mt-0.5 text-[13px] text-ink-600">{label}</div>
     </div>

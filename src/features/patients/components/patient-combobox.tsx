@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 type PatientOption = { id: string; nom: string; prenom: string };
 
 const inputClass =
-  "w-full rounded-lg border border-line bg-card py-2.5 pl-9 pr-8 text-[15px] text-ink-900 transition-colors duration-200 outline-none focus-visible:border-pine-light focus-visible:ring-2 focus-visible:ring-pine-light/35";
+  "w-full rounded-lg border border-line bg-card py-2.5 pl-9 pr-8 text-base text-ink-900 sm:text-[15px] transition-colors duration-200 outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25";
 
 export function PatientCombobox<T extends PatientOption>({
   patients,

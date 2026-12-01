@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { listAllAuditLogs } from "@/features/super-admin/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
+import { ListLayout } from "@/components/ui/list-layout";
 import { GlobalAuditList } from "@/features/super-admin/components/global-audit-list";
 import { ActionFilterSelect } from "@/features/super-admin/components/action-filter-select";
 
@@ -33,7 +34,7 @@ export default async function SuperAdminAuditPage({
 }
 
 async function AuditLoader({ page, action }: { page: number; action?: string }) {
-  const { items, totalPages } = await listAllAuditLogs(page, action);
+  const { items, total, totalPages } = await listAllAuditLogs(page, action);
   const buildHref = (p: number) => {
     const params = new URLSearchParams();
     if (action) params.set("action", action);
@@ -42,10 +43,14 @@ async function AuditLoader({ page, action }: { page: number; action?: string }) 
     return `/super-admin/audit${qs ? `?${qs}` : ""}`;
   };
   return (
-    <div>
+    <ListLayout
+      total={total}
+      label={total > 1 ? "événements" : "événement"}
+      note="Activité de tous les cabinets, du plus récent au plus ancien."
+    >
       <GlobalAuditList logs={items} />
       <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />
-    </div>
+    </ListLayout>
   );
 }
 

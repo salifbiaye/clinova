@@ -91,7 +91,7 @@ export function RendezVousDetailModal({
               className={cn(
                 "cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
                 pendingStatut === s
-                  ? "border-pine-light bg-pine-light/15 text-pine-light"
+                  ? "border-brand bg-brand-soft text-brand-ink"
                   : "border-line text-ink-600 hover:bg-paper-dim"
               )}
             >
@@ -102,7 +102,7 @@ export function RendezVousDetailModal({
 
         {pendingStatut && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber/40 bg-amber-soft px-3 py-2">
-            <span className="text-[13px] text-[#7A5624] dark:text-amber">
+            <span className="text-[13px] text-amber">
               Confirmer le passage à « {STATUT_LABELS[pendingStatut]} » ?
             </span>
             <div className="flex gap-2">

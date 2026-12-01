@@ -16,10 +16,13 @@ export function Sheet({
   title,
   children,
   onClose,
+  size = "md",
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
+  /** "lg" : panneau plus large en desktop, pour les formulaires longs en plusieurs colonnes. */
+  size?: "md" | "lg";
 }) {
   useLockBodyScroll();
   const [entered, setEntered] = useState(false);
@@ -49,11 +52,13 @@ export function Sheet({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-paper p-6 shadow-2xl transition-transform duration-300 ease-out",
-          "sm:h-full sm:max-h-none sm:w-full sm:max-w-md sm:rounded-none sm:rounded-l-2xl",
+          "max-h-[92dvh] w-full max-w-lg overflow-y-auto border border-line bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] transition-transform duration-300 ease-out sm:p-6",
+          "sm:h-full sm:max-h-none sm:w-full",
+          size === "lg" ? "sm:max-w-2xl" : "sm:max-w-md",
           entered ? "translate-y-0 sm:translate-x-0" : "translate-y-full sm:translate-y-0 sm:translate-x-full"
         )}
       >
+        <div className="mx-auto -mt-2 mb-3 h-1 w-10 bg-ink-400/50 sm:hidden" aria-hidden="true" />
         <div className="mb-4 flex items-center justify-between">
           <div className="font-display text-lg font-semibold text-ink-900">{title}</div>
           <button

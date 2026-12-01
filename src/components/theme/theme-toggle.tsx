@@ -88,7 +88,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
       title={isDark ? "Mode clair" : "Mode sombre"}
-      className="hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-ink-600 transition-colors duration-200 hover:bg-paper-dim sm:flex"
+      className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-600 transition-colors duration-200 hover:bg-paper-dim sm:flex"
     >
       {isDark ? <Sun size={17} /> : <Moon size={17} />}
     </button>

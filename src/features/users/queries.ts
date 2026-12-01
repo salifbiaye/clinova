@@ -28,3 +28,11 @@ export async function listUsers(session: CabinetSession, page = 1, search?: stri
   ]);
   return { items, total, totalPages: Math.max(1, Math.ceil(total / USERS_PAGE_SIZE)) };
 }
+
+/** Un utilisateur du cabinet de la session (jamais d'un autre cabinet) — pour la page de modification. */
+export async function getUserById(session: CabinetSession, id: string) {
+  return prisma.user.findFirst({
+    where: { id, cabinetId: session.user.cabinetId },
+    select: { id: true, name: true, email: true, image: true },
+  });
+}

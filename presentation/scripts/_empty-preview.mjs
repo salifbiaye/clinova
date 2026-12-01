@@ -1,0 +1,13 @@
+import { pathToFileURL } from "url";
+import puppeteer from "puppeteer";
+import { readFileSync, writeFileSync } from "fs";
+const src = readFileSync("src/components/ui/empty.tsx", "utf8");
+const svg = src.match(/<svg[\s\S]*?<\/svg>/)[0].replace(/className=/g, "class=").replace(/strokeWidth/g,"stroke-width").replace(/strokeLinecap/g,"stroke-linecap").replace(/\{\/\*[\s\S]*?\*\/\}/g,"").replace(/h-28 w-auto/,"");
+const css = `.fill-paper-dim{fill:#EFEDF8}.stroke-line{stroke:#E6E3F2}.fill-line{fill:#E6E3F2}.fill-card{fill:#fff}.fill-brand-soft{fill:#EEE8FD}.fill-brand{fill:#6A38DC}.fill-brand\/60{fill:#6A38DC99}body{background:#fff;margin:20px}svg{width:320px;height:240px}`;
+writeFileSync("presentation/_empty.html", `<style>${css}</style>${svg}`);
+const b = await puppeteer.launch({ headless: true });
+const p = await b.newPage();
+await p.setViewport({ width: 380, height: 280 });
+await p.goto(pathToFileURL("presentation/_empty.html").href);
+await p.screenshot({ path: "presentation/_empty.png" });
+await b.close();

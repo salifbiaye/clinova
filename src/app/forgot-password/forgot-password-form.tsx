@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { MailCheck } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { Field, Input } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -30,13 +31,20 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <div className="text-center text-sm text-ink-700">
-        Si cet email correspond à un compte, un lien de réinitialisation vient d&apos;être envoyé.
-        <div className="mt-4">
-          <Link href="/login" className="text-pine-light hover:underline">
-            Retour à la connexion
-          </Link>
-        </div>
+      <div className="flex flex-col items-center text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ok-soft text-ok">
+          <MailCheck size={22} />
+        </span>
+        <p className="mt-4 text-sm leading-relaxed text-ink-700">
+          Si cet email correspond à un compte, un lien de réinitialisation vient d&apos;être envoyé. Pensez à vérifier
+          vos courriers indésirables.
+        </p>
+        <Link
+          href="/login"
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center border border-line bg-card px-5 text-sm font-medium text-ink-900 transition-colors duration-200 hover:bg-paper-dim"
+        >
+          Retour à la connexion
+        </Link>
       </div>
     );
   }
@@ -60,7 +68,7 @@ export function ForgotPasswordForm() {
       <Button type="submit" disabled={isPending} className="mt-1">
         {isPending ? "Envoi…" : "Envoyer le lien"}
       </Button>
-      <Link href="/login" className="text-center text-xs text-ink-600 hover:underline">
+      <Link href="/login" className="py-1 text-center text-sm text-ink-600 hover:text-ink-900 hover:underline">
         Retour à la connexion
       </Link>
     </form>

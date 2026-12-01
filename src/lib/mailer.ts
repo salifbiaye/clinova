@@ -1,5 +1,6 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { renderEmail } from "@/lib/email-template";
 
 function getTransport() {
   const host = process.env.SMTP_HOST || "smtp.gmail.com";
@@ -56,19 +57,42 @@ export async function sendCredentialsEmail({
     const appUrl = process.env.BETTER_AUTH_URL || "";
     await sendMail({
       to,
-      subject: "Votre compte Clinova a été créé",
-      html: `
-        <p>Bonjour ${name},</p>
-        <p>Un compte vous a été créé sur Clinova${context ? ` pour ${context}` : ""}.</p>
-        <p><strong>Email :</strong> ${to}<br/>
-        <strong>Mot de passe temporaire :</strong> ${password}</p>
-        <p>Ce mot de passe est temporaire — pensez à le changer dès votre première connexion (menu en haut à droite une fois connecté(e)).</p>
-        ${appUrl ? `<p><a href="${appUrl}/login">Se connecter</a></p>` : ""}
-      `,
+      subject: "Votre compte ObstetiCare a été créé",
+      html: renderEmail({
+        preheader: "Vos identifiants de connexion à ObstetiCare.",
+        title: `Bienvenue, ${name}`,
+        paragraphs: [
+          `Un compte vous a été créé sur ObstetiCare${context ? ` pour ${context}` : ""}. Voici vos identifiants de connexion.`,
+        ],
+        details: [
+          { label: "Email", value: to },
+          { label: "Mot de passe temporaire", value: password, mono: true },
+        ],
+        button: appUrl ? { label: "Se connecter", url: `${appUrl}/login` } : undefined,
+        note: "Ce mot de passe est temporaire : changez-le dès votre première connexion (menu de votre profil, en haut à droite).",
+      }),
     });
     return { sent: true };
   } catch (error) {
     console.error("Échec de l'envoi de l'email d'identifiants", error);
     return { sent: false };
   }
+}
+
+/** Email de réinitialisation de mot de passe (lien à usage unique, valable 1 heure). */
+export async function sendResetPasswordEmail({ to, name, url }: { to: string; name: string; url: string }) {
+  await sendMail({
+    to,
+    subject: "Réinitialisation de votre mot de passe — ObstetiCare",
+    html: renderEmail({
+      preheader: "Choisissez un nouveau mot de passe pour votre compte ObstetiCare.",
+      title: "Réinitialisez votre mot de passe",
+      paragraphs: [
+        `Bonjour ${name},`,
+        "Une demande de réinitialisation de mot de passe a été effectuée pour votre compte. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.",
+      ],
+      button: { label: "Choisir un nouveau mot de passe", url },
+      note: "Ce lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email : votre mot de passe actuel reste inchangé.",
+    }),
+  });
 }

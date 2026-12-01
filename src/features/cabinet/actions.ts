@@ -22,10 +22,12 @@ export async function updateCabinetSettings(input: CabinetInput) {
       telephone: data.telephone || "",
       ordreNum: data.ordreNum || null,
       autorisationNum: data.autorisationNum || null,
+      moduleObstetrique: data.moduleObstetrique,
     },
   });
 
   await logAudit(session.user, "cabinet.update", "Cabinet", session.user.cabinetId);
   revalidatePath("/settings");
   revalidatePath("/dashboard");
+  revalidatePath("/patients", "layout");
 }

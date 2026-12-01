@@ -26,15 +26,18 @@ type InitialRendezVous = {
 export function RendezVousModal({
   patients,
   defaultDate,
+  defaultPatientId,
   initial,
   onClose,
 }: {
   patients: PatientOption[];
   defaultDate: string;
+  /** Patient présélectionné (ex. création depuis sa fiche). */
+  defaultPatientId?: string;
   initial?: InitialRendezVous;
   onClose: () => void;
 }) {
-  const [patientId, setPatientId] = useState(initial?.patientId ?? "");
+  const [patientId, setPatientId] = useState(initial?.patientId ?? defaultPatientId ?? "");
   const [date, setDate] = useState(initial?.date ?? defaultDate);
   const [heure, setHeure] = useState(initial?.heure ?? "09:00");
   const [duree, setDuree] = useState(initial?.duree ?? 30);
@@ -76,7 +79,7 @@ export function RendezVousModal({
       <Field label="Patient">
         <PatientCombobox patients={patients} value={patientId} onChange={setPatientId} />
       </Field>
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-x-4">
         <Field label="Date">
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
@@ -84,7 +87,7 @@ export function RendezVousModal({
           <Input type="time" value={heure} onChange={(e) => setHeure(e.target.value)} />
         </Field>
       </div>
-      <Field label="Durée" className="mt-3">
+      <Field label="Durée">
         <Select value={duree} onChange={(e) => setDuree(Number(e.target.value))}>
           {RDV_DUREES.map((d) => (
             <option key={d} value={d}>
@@ -93,7 +96,7 @@ export function RendezVousModal({
           ))}
         </Select>
       </Field>
-      <Field label="Motif" className="mt-3">
+      <Field label="Motif">
         <Select value={motif} onChange={(e) => setMotif(e.target.value)}>
           {RDV_MOTIFS.map((m) => (
             <option key={m} value={m}>
@@ -103,7 +106,7 @@ export function RendezVousModal({
         </Select>
       </Field>
       {isAutre && (
-        <Field label="Précisez le motif" className="mt-3">
+        <Field label="Précisez le motif">
           <Input
             value={motifAutre}
             onChange={(e) => setMotifAutre(e.target.value)}
@@ -112,7 +115,7 @@ export function RendezVousModal({
           />
         </Field>
       )}
-      <Field label="Notes (facultatif)" className="mt-3">
+      <Field label="Notes (facultatif)">
         <Textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}

@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { Avatar, initials } from "@/components/ui/avatar";
+import { LogoLockup } from "@/components/ui/logo";
 import { RoleBadge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { ChangePasswordButton } from "@/features/account/components/change-password-modal";
-import { SignatureButton } from "@/features/account/components/signature-modal";
-import { EditProfileButton } from "@/features/account/components/edit-profile-modal";
-import { LogoutButton } from "./logout-button";
+import { UserMenu } from "./user-menu";
 
 export function Topbar({
   userId,
@@ -24,31 +22,26 @@ export function Topbar({
   return (
     <header
       id="app-topbar"
-      className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur sm:px-8 sm:py-4"
+      className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-card/95 px-4 py-3 backdrop-blur sm:px-8"
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
     >
-      <div className="font-display text-base font-semibold text-ink-900 md:hidden">
-        Clinova
-      </div>
-      <div className="hidden items-center gap-2 md:flex">
-        <RoleBadge role={role} />
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="hidden text-right sm:block">
-          <div className="text-sm font-medium text-ink-900">{name}</div>
+      <div className="group/left flex min-w-0 items-center">
+        <LogoLockup height={30} className="md:hidden" />
+        {/* Emplacement du fil d'Ariane (voir ui/breadcrumb.tsx) ; le badge de rôle s'efface quand il est occupé. */}
+        <div data-crumb-slot className="min-w-0" />
+        <div className="hidden items-center gap-2 group-has-[[data-crumb-slot]:not(:empty)]/left:hidden md:flex">
+          <RoleBadge role={role} />
         </div>
-        {/* Sur mobile, l'avatar est le seul point d'entrée : il mène à /account qui regroupe
-            signature, mot de passe, thème et déconnexion — plus simple qu'une rangée d'icônes. */}
-        <Link href="/account" aria-label="Mon compte" className="sm:pointer-events-none">
-          <Avatar label={initials(rest.join(" ") || prenom, prenom)} src={image} size="sm" />
-        </Link>
+      </div>
+
+      {/* Mobile : l'avatar mène à /account (page qui regroupe profil, signature, mot de passe, thème,
+          déconnexion). Desktop : l'avatar ouvre directement une carte flottante avec les mêmes actions. */}
+      <Link href="/account" aria-label="Mon compte" className="sm:hidden">
+        <Avatar label={initials(rest.join(" ") || prenom, prenom)} src={image} size="sm" />
+      </Link>
+      <div className="hidden items-center gap-2 sm:flex">
         <ThemeToggle />
-        <div className="hidden items-center gap-3 sm:flex">
-          <EditProfileButton userId={userId} name={name} email={email} image={image} />
-          {role === "MEDECIN" && <SignatureButton />}
-          <ChangePasswordButton />
-          <LogoutButton />
-        </div>
+        <UserMenu userId={userId} name={name} email={email} role={role} image={image} />
       </div>
     </header>
   );

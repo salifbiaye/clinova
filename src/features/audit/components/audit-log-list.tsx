@@ -9,20 +9,21 @@ export function AuditLogList({
   if (logs.length === 0) return <Empty title="Aucune activité enregistrée" />;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="divide-y divide-line border border-line bg-card">
       {logs.map((log) => (
-        <div key={log.id} className="rounded-xl border border-line bg-card px-3.5 py-2.5 text-[13px]">
-          <div className="font-medium text-ink-900">{log.userName}</div>
-          <div className="text-ink-600">{ACTION_LABELS[log.action] ?? log.action}</div>
-          <div className="mt-1 font-mono text-[11px] text-ink-500">
-            {new Date(log.createdAt).toLocaleString("fr-FR", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+        <div key={log.id} className="px-4 py-3 text-[13px]">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="truncate font-medium text-ink-900">{log.userName}</div>
+            <div className="shrink-0 font-mono text-[11px] text-ink-600">
+              {new Date(log.createdAt).toLocaleString("fr-FR", {
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </div>
           </div>
+          <div className="mt-0.5 text-ink-600">{ACTION_LABELS[log.action] ?? log.action}</div>
         </div>
       ))}
     </div>

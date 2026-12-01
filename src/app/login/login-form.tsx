@@ -75,7 +75,7 @@ export function LoginForm() {
         label={
           <div className="flex items-center justify-between">
             <span>Mot de passe</span>
-            <Link href="/forgot-password" className="text-xs font-normal text-ink-500 hover:text-pine-light hover:underline">
+            <Link href="/forgot-password" className="text-xs font-normal text-ink-500 hover:text-brand-ink hover:underline">
               Mot de passe oublié ?
             </Link>
           </div>
@@ -98,7 +98,7 @@ export function LoginForm() {
           type="checkbox"
           checked={rememberMe}
           onChange={(e) => setRememberMe(e.target.checked)}
-          className="h-4 w-4 cursor-pointer accent-pine"
+          className="h-4 w-4 cursor-pointer accent-brand"
         />
         Se souvenir de moi
       </label>

@@ -5,8 +5,8 @@ import { GRID_START_HOUR, HOUR_HEIGHT, GRID_HEIGHT } from "./grid-constants";
 import type { RdvItem } from "../types";
 
 const STATUT_STYLES: Record<string, string> = {
-  PLANIFIE: "border-amber/40 bg-amber-soft text-[#7A5624] dark:text-amber",
-  CONFIRME: "border-pine-light/40 bg-sage/15 text-pine-light",
+  PLANIFIE: "border-amber/40 bg-amber-soft text-amber",
+  CONFIRME: "border-brand/40 bg-brand-soft text-brand-ink",
   TERMINE: "border-line bg-paper-dim text-ink-600",
   ABSENT: "border-danger-line bg-danger-soft text-danger",
   ANNULE: "border-danger-line bg-danger-soft text-danger line-through opacity-70",

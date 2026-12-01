@@ -3,18 +3,34 @@ import puppeteer, { type Browser } from "puppeteer";
 
 let browserPromise: Promise<Browser> | null = null;
 
+/**
+ * Navigateur partagé pour la génération des PDF. S'il se ferme ou plante (mise en veille, crash,
+ * mémoire…), on l'oublie pour en relancer un au prochain document — sinon toutes les ordonnances
+ * et certificats suivants échouaient avec « Connection closed » jusqu'au redémarrage du serveur.
+ */
 function getBrowser(): Promise<Browser> {
-  if (!browserPromise) {
-    browserPromise = puppeteer.launch({
-      headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  if (browserPromise) return browserPromise;
+  const launching = puppeteer
+    .launch({ headless: true, args: ["--no-sandbox", "--disable-setuid-sandbox"] })
+    .then((browser) => {
+      browser.on("disconnected", () => {
+        if (browserPromise === launching) browserPromise = null;
+      });
+      return browser;
     });
-  }
-  return browserPromise;
+  launching.catch(() => {
+    if (browserPromise === launching) browserPromise = null;
+  });
+  browserPromise = launching;
+  return launching;
 }
 
-export async function renderPdf(html: string): Promise<Buffer> {
+async function render(html: string): Promise<Buffer> {
   const browser = await getBrowser();
+  if (!browser.connected) {
+    browserPromise = null;
+    throw new Error("browser-disconnected");
+  }
   const page = await browser.newPage();
   try {
     await page.setContent(html, { waitUntil: "load" });
@@ -25,6 +41,16 @@ export async function renderPdf(html: string): Promise<Buffer> {
     });
     return Buffer.from(pdf);
   } finally {
-    await page.close();
+    await page.close().catch(() => {});
+  }
+}
+
+export async function renderPdf(html: string): Promise<Buffer> {
+  try {
+    return await render(html);
+  } catch {
+    // Une seconde tentative avec un navigateur neuf couvre le cas d'une instance morte entre-temps.
+    browserPromise = null;
+    return render(html);
   }
 }

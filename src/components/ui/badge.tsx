@@ -6,37 +6,36 @@ const roleLabels: Record<string, string> = {
   SECRETAIRE: "Secrétaire",
 };
 
-export function RoleBadge({ role }: { role: string }) {
-  return (
-    <span className="inline-flex items-center rounded-full bg-amber-soft px-2.5 py-1 text-[11px] font-semibold text-[#7A5624] dark:text-amber">
-      {roleLabels[role] ?? role}
-    </span>
-  );
-}
+const TONES = {
+  neutral: "bg-paper-dim text-ink-600",
+  info: "bg-brand-soft text-brand-ink",
+  ok: "bg-ok-soft text-ok",
+  warn: "bg-amber-soft text-amber",
+  danger: "bg-danger-soft text-danger",
+};
 
+export type BadgeTone = keyof typeof TONES;
+
+/** Pastille de statut — carrée, comme dans la maquette (jamais arrondie). */
 export function Badge({
   children,
   tone = "neutral",
   className,
 }: {
   children: React.ReactNode;
-  tone?: "neutral" | "danger" | "sage";
+  tone?: BadgeTone;
   className?: string;
 }) {
-  const tones = {
-    neutral: "bg-paper-dim text-ink-700",
-    danger: "bg-danger-soft text-danger",
-    sage: "bg-sage/15 text-pine-light",
-  };
   return (
     <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold",
-        tones[tone],
-        className
-      )}
+      className={cn("inline-flex items-center px-2.5 py-1 text-[11px] font-medium", TONES[tone], className)}
     >
       {children}
     </span>
   );
+}
+
+export function RoleBadge({ role }: { role: string }) {
+  const tone: BadgeTone = role === "MEDECIN" ? "info" : role === "SUPER_ADMIN" ? "warn" : "neutral";
+  return <Badge tone={tone}>{roleLabels[role] ?? role}</Badge>;
 }

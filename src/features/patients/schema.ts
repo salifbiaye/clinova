@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const GROUPES_SANGUINS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
+export const SITUATIONS_MATRIMONIALES = ["Célibataire", "Marié(e)", "En couple", "Divorcé(e)", "Veuf(ve)"] as const;
+
 export const patientSchema = z.object({
   prenom: z.string().trim().min(1, "Le prénom est requis"),
   nom: z.string().trim().min(1, "Le nom est requis"),
@@ -16,6 +18,12 @@ export const patientSchema = z.object({
   contactUrgenceNom: z.string().trim().optional().or(z.literal("")),
   contactUrgenceTelephone: z.string().trim().optional().or(z.literal("")),
   avatarImage: z.string().nullable().optional(),
+  profession: z.string().trim().max(100).optional().or(z.literal("")),
+  situationMatrimoniale: z.enum(SITUATIONS_MATRIMONIALES).optional().or(z.literal("")),
+  email: z.string().trim().email("Adresse email invalide").optional().or(z.literal("")),
+  cliniqueId: z.string().optional().or(z.literal("")),
+  antecedentsChirurgicaux: z.string().trim().optional().or(z.literal("")),
+  antecedentsObstetricaux: z.string().trim().optional().or(z.literal("")),
 });
 
 export type PatientInput = z.infer<typeof patientSchema>;
@@ -36,6 +44,12 @@ export type PatientRecord = {
   contactUrgenceNom: string | null;
   contactUrgenceTelephone: string | null;
   avatarImage: string | null;
+  profession: string | null;
+  situationMatrimoniale: string | null;
+  email: string | null;
+  cliniqueId: string | null;
+  antecedentsChirurgicaux: string | null;
+  antecedentsObstetricaux: string | null;
 };
 
 export const consultationSchema = z.object({

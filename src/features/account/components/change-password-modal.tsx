@@ -17,7 +17,7 @@ export function ChangePasswordButton() {
         onClick={() => setOpen(true)}
         aria-label="Changer le mot de passe"
         title="Changer le mot de passe"
-        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
+        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-600 transition-colors duration-200 hover:bg-paper-dim"
       >
         <KeyRound size={17} />
       </button>

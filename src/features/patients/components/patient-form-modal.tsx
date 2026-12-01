@@ -12,7 +12,7 @@ import { initials } from "@/components/ui/avatar";
 import { toDateInputValue, age } from "@/lib/format";
 import { toastSuccess, toastError } from "@/lib/toast";
 import { createPatient, updatePatient } from "../actions";
-import { GROUPES_SANGUINS, type PatientInput, type PatientRecord } from "../schema";
+import { GROUPES_SANGUINS, SITUATIONS_MATRIMONIALES, type PatientInput, type PatientRecord } from "../schema";
 
 type PatientFormValues = PatientInput;
 
@@ -30,6 +30,12 @@ const EMPTY: PatientFormValues = {
   contactUrgenceNom: "",
   contactUrgenceTelephone: "",
   avatarImage: null,
+  profession: "",
+  situationMatrimoniale: "",
+  email: "",
+  cliniqueId: "",
+  antecedentsChirurgicaux: "",
+  antecedentsObstetricaux: "",
 };
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -39,9 +45,13 @@ const NOTES_MAX = 2000;
 export function PatientFormModal({
   onClose,
   initial,
+  cliniques = [],
+  moduleObstetrique = false,
 }: {
   onClose: () => void;
   initial?: PatientRecord;
+  cliniques?: { id: string; nom: string }[];
+  moduleObstetrique?: boolean;
 }) {
   const [form, setForm] = useState<PatientFormValues>(
     initial
@@ -59,6 +69,12 @@ export function PatientFormModal({
           contactUrgenceNom: initial.contactUrgenceNom ?? "",
           contactUrgenceTelephone: initial.contactUrgenceTelephone ?? "",
           avatarImage: initial.avatarImage ?? null,
+          profession: initial.profession ?? "",
+          situationMatrimoniale: (initial.situationMatrimoniale as PatientFormValues["situationMatrimoniale"]) ?? "",
+          email: initial.email ?? "",
+          cliniqueId: initial.cliniqueId ?? "",
+          antecedentsChirurgicaux: initial.antecedentsChirurgicaux ?? "",
+          antecedentsObstetricaux: initial.antecedentsObstetricaux ?? "",
         }
       : EMPTY
   );
@@ -171,9 +187,37 @@ export function PatientFormModal({
         <Field label="Téléphone">
           <PhoneField value={form.telephone ?? ""} onChange={(v) => setForm((f) => ({ ...f, telephone: v }))} />
         </Field>
+        <Field label="Email">
+          <Input type="email" value={form.email} onChange={set("email")} autoComplete="email" />
+        </Field>
         <Field label="Adresse">
           <Input value={form.adresse} onChange={set("adresse")} autoComplete="street-address" />
         </Field>
+        <Field label="Profession">
+          <Input value={form.profession} onChange={set("profession")} maxLength={100} />
+        </Field>
+        <Field label="Situation matrimoniale">
+          <Select value={form.situationMatrimoniale} onChange={set("situationMatrimoniale")}>
+            <option value="">—</option>
+            {SITUATIONS_MATRIMONIALES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {cliniques.length > 0 && (
+          <Field label="Clinique" className="sm:col-span-2">
+            <Select value={form.cliniqueId} onChange={set("cliniqueId")}>
+              <option value="">— Aucune —</option>
+              {cliniques.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nom}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
       </div>
       <div className="mt-3 grid grid-cols-1 gap-x-3 sm:grid-cols-2">
         <Field label="Contact d'urgence — nom">
@@ -203,6 +247,26 @@ export function PatientFormModal({
           maxLength={NOTES_MAX}
         />
       </Field>
+      <Field label="Antécédents chirurgicaux">
+        <Textarea
+          value={form.antecedentsChirurgicaux}
+          onChange={set("antecedentsChirurgicaux")}
+          placeholder="Ex. : appendicectomie (2015), césarienne…"
+          maxLength={NOTES_MAX}
+          className="min-h-16"
+        />
+      </Field>
+      {moduleObstetrique && (
+        <Field label="Antécédents obstétricaux">
+          <Textarea
+            value={form.antecedentsObstetricaux}
+            onChange={set("antecedentsObstetricaux")}
+            placeholder="Ex. : 2 accouchements par voie basse, 1 fausse couche…"
+            maxLength={NOTES_MAX}
+            className="min-h-16"
+          />
+        </Field>
+      )}
       <Field label="Traitements en cours">
         <Textarea
           value={form.traitementsEnCours}

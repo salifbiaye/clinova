@@ -17,4 +17,10 @@ export const ACTION_LABELS: Record<string, string> = {
   "rdv.cancel": "Annulation d'un rendez-vous",
   "attachment.create": "Ajout d'une pièce jointe",
   "attachment.delete": "Suppression d'une pièce jointe",
+  "grossesse.create": "Ajout d'une grossesse",
+  "grossesse.update": "Modification d'une grossesse",
+  "grossesse.delete": "Suppression d'une grossesse",
+  "clinique.create": "Ajout d'une clinique",
+  "clinique.update": "Modification d'une clinique",
+  "clinique.delete": "Suppression d'une clinique",
 };

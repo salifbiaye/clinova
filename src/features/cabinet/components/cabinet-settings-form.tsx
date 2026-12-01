@@ -5,6 +5,7 @@ import { Save } from "lucide-react";
 import { Field, Input } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { PhoneField } from "@/components/ui/phone-field";
+import { ToggleField } from "@/components/ui/toggle-field";
 import { toastSuccess, toastError } from "@/lib/toast";
 import { updateCabinetSettings } from "../actions";
 import type { CabinetInput } from "../schema";
@@ -35,8 +36,8 @@ export function CabinetSettingsForm({ cabinet }: { cabinet: CabinetInput }) {
   }
 
   return (
-    <div className="max-w-2xl">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="border border-line bg-card p-6 sm:p-8">
+      <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Nom du cabinet">
           <Input value={form.nom} onChange={set("nom")} />
         </Field>
@@ -63,6 +64,15 @@ export function CabinetSettingsForm({ cabinet }: { cabinet: CabinetInput }) {
         </Field>
       </div>
 
+      <div className="mt-2 border border-line bg-paper px-4 py-3">
+        <ToggleField
+          label="Module obstétrique"
+          hint="Active le dossier obstétrical sur la fiche patient : grossesses, accouchement, enfants et post-partum."
+          checked={form.moduleObstetrique}
+          onChange={(v) => setForm((f) => ({ ...f, moduleObstetrique: v }))}
+        />
+      </div>
+
       {error && (
         <div className="mt-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger">
           {error}
@@ -73,7 +83,7 @@ export function CabinetSettingsForm({ cabinet }: { cabinet: CabinetInput }) {
         <Button onClick={handleSave} disabled={isPending}>
           <Save size={16} /> {isPending ? "Enregistrement…" : "Enregistrer"}
         </Button>
-        {saved && <span className="text-sm font-medium text-pine-light">Enregistré ✓</span>}
+        {saved && <span className="text-sm font-medium text-brand-ink">Enregistré ✓</span>}
       </div>
     </div>
   );

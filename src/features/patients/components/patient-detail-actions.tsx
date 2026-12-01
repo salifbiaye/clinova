@@ -1,22 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toastSuccess, toastError } from "@/lib/toast";
-import { PatientFormModal } from "./patient-form-modal";
 import { softDeletePatient } from "../actions";
 import type { PatientRecord } from "../schema";
 
-export function PatientDetailActions({
-  patient,
-  canDelete,
-}: {
-  patient: PatientRecord;
-  canDelete: boolean;
-}) {
-  const [showEdit, setShowEdit] = useState(false);
+export function PatientDetailActions({ patient, canDelete }: { patient: PatientRecord; canDelete: boolean }) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -35,15 +28,16 @@ export function PatientDetailActions({
 
   return (
     <div className="flex gap-2">
-      <Button variant="ghost" onClick={() => setShowEdit(true)}>
-        Modifier
-      </Button>
+      <Link href={`/patients/${patient.id}/edit`}>
+        <Button variant="ghost">
+          <Pencil size={15} /> Modifier
+        </Button>
+      </Link>
       {canDelete && (
         <Button variant="danger" onClick={handleDelete} disabled={isPending} aria-label="Supprimer">
           <Trash2 size={15} />
         </Button>
       )}
-      {showEdit && <PatientFormModal initial={patient} onClose={() => setShowEdit(false)} />}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Link2Off as LinkIcon } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { Field } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -19,13 +20,19 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="text-center text-sm text-ink-700">
-        Ce lien de réinitialisation est invalide ou a expiré.
-        <div className="mt-4">
-          <Link href="/forgot-password" className="text-pine-light hover:underline">
-            Demander un nouveau lien
-          </Link>
-        </div>
+      <div className="flex flex-col items-center text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-danger">
+          <LinkIcon size={22} />
+        </span>
+        <p className="mt-4 text-sm leading-relaxed text-ink-700">
+          Ce lien de réinitialisation est invalide ou a expiré.
+        </p>
+        <Link
+          href="/forgot-password"
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center bg-brand px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-brand-strong"
+        >
+          Demander un nouveau lien
+        </Link>
       </div>
     );
   }

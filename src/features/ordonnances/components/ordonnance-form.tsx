@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Plus, Printer, Trash2 } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { Field, Input } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/ui/page-header";
@@ -65,8 +66,8 @@ export function OrdonnanceForm({
   }
 
   return (
-    <div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="border border-line bg-card p-6 sm:p-8">
+      <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Patient">
           <PatientCombobox patients={patients} value={patientId} onChange={setPatientId} />
         </Field>
@@ -87,37 +88,42 @@ export function OrdonnanceForm({
           {medicaments.map((m, i) => (
             <div
               key={i}
-              className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-card p-3.5 sm:grid-cols-[2fr_1fr_2fr_1fr_auto] sm:items-start sm:gap-2.5"
+              // Mobile : une carte par médicament (nom, puis dosage + durée côte à côte, posologie, retirer),
+              // chaque champ étiqueté. Desktop : une ligne, étiquettes seulement sur la première.
+              className={cn(
+                "grid grid-cols-2 gap-x-3 border border-line bg-paper p-4 sm:grid-cols-[2fr_1fr_2fr_1fr_auto] sm:items-start sm:gap-x-4 [&>label]:mb-3 sm:[&>label]:mb-0",
+                i > 0 && "sm:[&_label>div:first-child]:hidden"
+              )}
             >
-              <Field label={i === 0 ? "Médicament" : undefined} className="col-span-2 sm:col-span-1">
+              <Field label="Médicament" className="col-span-2 max-sm:order-1 sm:col-span-1">
                 <Input
                   value={m.nom}
                   onChange={(e) => updateMed(i, "nom", e.target.value)}
                   placeholder="Nom du médicament"
                 />
               </Field>
-              <Field label={i === 0 ? "Dosage" : undefined}>
+              <Field label="Dosage" className="max-sm:order-2">
                 <Input value={m.dosage} onChange={(e) => updateMed(i, "dosage", e.target.value)} placeholder="500 mg" />
               </Field>
-              <Field label={i === 0 ? "Posologie" : undefined}>
+              <Field label="Posologie" className="col-span-2 max-sm:order-4 sm:col-span-1">
                 <Input
                   value={m.posologie}
                   onChange={(e) => updateMed(i, "posologie", e.target.value)}
                   placeholder="1 comprimé 3x/jour"
                 />
               </Field>
-              <Field label={i === 0 ? "Durée" : undefined}>
+              <Field label="Durée" className="max-sm:order-3">
                 <Input value={m.duree} onChange={(e) => updateMed(i, "duree", e.target.value)} placeholder="7 jours" />
               </Field>
               <Button
                 variant="ghost"
                 size="sm"
                 type="button"
-                aria-label="Retirer"
+                aria-label="Retirer ce médicament"
                 onClick={() => setMedicaments((meds) => meds.filter((_, idx) => idx !== i))}
-                className={i === 0 ? "sm:mt-6" : ""}
+                className={cn("col-span-2 w-full max-sm:order-5 sm:col-span-1 sm:w-auto", i === 0 && "sm:mt-6")}
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} /> <span className="sm:hidden">Retirer</span>
               </Button>
             </div>
           ))}
@@ -126,7 +132,7 @@ export function OrdonnanceForm({
           variant="ghost"
           size="sm"
           type="button"
-          className="mt-2.5"
+          className="mt-2.5 w-full sm:w-auto"
           onClick={() => setMedicaments((meds) => [...meds, emptyMed()])}
         >
           <Plus size={15} /> Ajouter un médicament
@@ -140,7 +146,7 @@ export function OrdonnanceForm({
       )}
 
       <div className="mt-6">
-        <Button onClick={handleSubmit} disabled={!canSave || isPending}>
+        <Button onClick={handleSubmit} disabled={!canSave || isPending} className="w-full sm:w-auto">
           <Printer size={16} /> {isPending ? "Génération…" : "Générer le PDF"}
         </Button>
       </div>

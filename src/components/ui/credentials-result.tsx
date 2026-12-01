@@ -43,7 +43,7 @@ export function CredentialsResult({
 
       <div
         className={`mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${
-          emailSent ? "bg-sage/15 text-pine-light" : "border border-danger-line bg-danger-soft text-danger"
+          emailSent ? "bg-brand-soft text-brand-ink" : "border border-danger-line bg-danger-soft text-danger"
         }`}
       >
         {emailSent ? <Mail size={15} /> : <MailWarning size={15} />}

@@ -18,17 +18,31 @@ function toFloat(value: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-async function encryptSensitiveFields(
-  input: PatientInput,
-  cabinetId: string
-): Promise<{ allergies: string | null; antecedents: string | null; traitementsEnCours: string | null }> {
+async function encryptSensitiveFields(input: PatientInput, cabinetId: string) {
   const dek = await getCabinetDek(cabinetId);
+  const enc = (value: string | undefined) => (value ? encryptField(value, dek, cabinetId) : null);
   return {
-    allergies: input.allergies ? encryptField(input.allergies, dek, cabinetId) : null,
-    antecedents: input.antecedents ? encryptField(input.antecedents, dek, cabinetId) : null,
-    traitementsEnCours: input.traitementsEnCours
-      ? encryptField(input.traitementsEnCours, dek, cabinetId)
-      : null,
+    allergies: enc(input.allergies),
+    antecedents: enc(input.antecedents),
+    traitementsEnCours: enc(input.traitementsEnCours),
+    antecedentsChirurgicaux: enc(input.antecedentsChirurgicaux),
+    antecedentsObstetricaux: enc(input.antecedentsObstetricaux),
+  };
+}
+
+/** Champs non chiffrés ajoutés au dossier : on vérifie que la clinique choisie appartient bien au cabinet. */
+async function plainExtras(input: PatientInput, cabinetId: string) {
+  let cliniqueId: string | null = null;
+  if (input.cliniqueId) {
+    const clinique = await prisma.clinique.findFirst({ where: { id: input.cliniqueId, cabinetId } });
+    if (!clinique) throw new Error("Clinique introuvable pour ce cabinet.");
+    cliniqueId = clinique.id;
+  }
+  return {
+    profession: input.profession || null,
+    situationMatrimoniale: input.situationMatrimoniale || null,
+    email: input.email || null,
+    cliniqueId,
   };
 }
 
@@ -38,6 +52,7 @@ export async function createPatient(input: PatientInput) {
   const data = patientSchema.parse(input);
 
   const encrypted = await encryptSensitiveFields(data, session.user.cabinetId);
+  const extras = await plainExtras(data, session.user.cabinetId);
   const patient = await scopedPatients(session.user.cabinetId).create({
     prenom: data.prenom,
     nom: data.nom,
@@ -49,6 +64,7 @@ export async function createPatient(input: PatientInput) {
     contactUrgenceNom: data.contactUrgenceNom || null,
     contactUrgenceTelephone: data.contactUrgenceTelephone || null,
     avatarImage: data.avatarImage ?? null,
+    ...extras,
     ...encrypted,
   });
 
@@ -63,6 +79,7 @@ export async function updatePatient(id: string, input: PatientInput) {
   const data = patientSchema.parse(input);
 
   const encrypted = await encryptSensitiveFields(data, session.user.cabinetId);
+  const extras = await plainExtras(data, session.user.cabinetId);
   await scopedPatients(session.user.cabinetId).update(id, {
     prenom: data.prenom,
     nom: data.nom,
@@ -74,6 +91,7 @@ export async function updatePatient(id: string, input: PatientInput) {
     contactUrgenceNom: data.contactUrgenceNom || null,
     contactUrgenceTelephone: data.contactUrgenceTelephone || null,
     avatarImage: data.avatarImage,
+    ...extras,
     ...encrypted,
   });
 
