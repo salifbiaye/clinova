@@ -58,7 +58,7 @@ export function AccountMenu({
 
   return (
     <div>
-      <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-card p-4">
+      <div className="flex items-center gap-4 border border-line bg-card p-5">
         <Avatar label={initials(rest.join(" ") || prenom, prenom)} src={image} size="lg" />
         <div className="min-w-0">
           <div className="truncate text-[16px] font-semibold text-ink-900">{name}</div>

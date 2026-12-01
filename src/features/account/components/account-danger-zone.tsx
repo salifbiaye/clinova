@@ -65,7 +65,7 @@ export function AccountDangerZone({ role, demande }: { role: string; demande: De
   }
 
   return (
-    <section id="zone-sensible" className="mt-8 border border-danger-line bg-card">
+    <section id="zone-sensible" className="scroll-mt-24 border border-danger-line bg-card">
       <div className="border-b border-danger-line bg-danger-soft px-5 py-3 text-[12px] font-semibold uppercase tracking-wider text-danger">
         Zone sensible
       </div>
