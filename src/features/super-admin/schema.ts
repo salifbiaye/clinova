@@ -10,7 +10,7 @@ export const createCabinetSchema = z.object({
   ordreNum: z.string().trim().optional().or(z.literal("")),
   autorisationNum: z.string().trim().optional().or(z.literal("")),
   medecinName: z.string().trim().min(1, "Le nom du médecin est requis"),
-  medecinEmail: z.string().trim().email("Adresse email invalide"),
+  medecinEmail: z.string().trim().toLowerCase().email("Adresse email invalide"),
   medecinPassword: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
 
@@ -29,7 +29,7 @@ export const updateCabinetAdminSchema = z.object({
   moduleObstetrique: z.boolean(),
   medecinUserId: z.string().nullable(),
   medecinName: z.string().trim().min(1, "Le nom du médecin est requis"),
-  medecinEmail: z.string().trim().email("Adresse email invalide"),
+  medecinEmail: z.string().trim().toLowerCase().email("Adresse email invalide"),
   medecinImage: z.string().nullable().optional(),
 });
 
