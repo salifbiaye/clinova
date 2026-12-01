@@ -16,6 +16,8 @@ export type AuditAction =
   | "user.role_change"
   | "cabinet.update"
   | "cabinet.create"
+  | "cabinet.suspend"
+  | "cabinet.reactivate"
   | "rdv.create"
   | "rdv.update"
   | "rdv.cancel"

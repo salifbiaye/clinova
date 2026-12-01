@@ -230,14 +230,19 @@ const SCENES = {
     for (const other of PATIENTS.slice(1)) await createPatient(page, other, { fast: true });
     await goto(page, "/patients");
     rec.resume();
+  },
+
+  async "05b-filtres"(page, rec) {
+    rec.pause();
+    await asDoctor(page);
+    await goto(page, "/patients");
+    rec.resume();
     rec.caption("Les patientes se filtrent par clinique.");
     await sleep(1500);
-    await clickText(page, "Clinique Raby", { tag: "a[href*=\"clinique=\"]" });
-    await sleep(1800);
-    await clickText(page, "Croix Bleue", { tag: "a[href*=\"clinique=\"]" });
-    await sleep(1800);
-    await clickText(page, "Toutes", { tag: "main a[href=\"/patients\"]" });
-    await sleep(2000);
+    for (const t of ["Clinique Raby", "Croix Bleue", "La Madeleine", "Toutes"]) {
+      await clickText(page, t, { tag: "[role=tablist] a, [role=tablist] button" });
+      await sleep(1800);
+    }
   },
 
   async "06-grossesse"(page, rec) {

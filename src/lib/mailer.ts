@@ -22,6 +22,19 @@ function getTransport() {
   });
 }
 
+/** Cause lisible d'un échec SMTP, à afficher au super administrateur ou au médecin (aucun secret). */
+export function smtpReason(error: unknown): string {
+  const e = error as { message?: string; code?: string; responseCode?: number };
+  const msg = e?.message ?? "";
+  if (msg.includes("ne sont pas configurés")) return "le serveur d'envoi (SMTP) n'est pas configuré : SMTP_USER et SMTP_PASS manquent dans le .env.";
+  if (e?.code === "EAUTH" || e?.responseCode === 535)
+    return "le serveur SMTP a refusé l'identifiant ou le mot de passe. Avec Gmail, il faut un « mot de passe d'application » (16 caractères), pas le mot de passe du compte.";
+  if (["ECONNECTION", "ETIMEDOUT", "ESOCKET", "ECONNREFUSED", "EDNS"].includes(e?.code ?? ""))
+    return "le serveur SMTP est injoignable (hôte, port ou réseau à vérifier).";
+  if (e?.code === "EENVELOPE") return "l'adresse du destinataire a été refusée.";
+  return "erreur du serveur SMTP" + (e?.code ? " (" + e.code + ")" : "") + ".";
+}
+
 export async function sendMail({
   to,
   subject,
@@ -52,7 +65,7 @@ export async function sendCredentialsEmail({
   password: string;
   /** Ex. "Cabinet Médical" ou "votre nouveau cabinet" — pour personnaliser le message. */
   context?: string;
-}): Promise<{ sent: boolean }> {
+}): Promise<{ sent: boolean; reason?: string }> {
   try {
     const appUrl = process.env.BETTER_AUTH_URL || "";
     await sendMail({
@@ -75,7 +88,7 @@ export async function sendCredentialsEmail({
     return { sent: true };
   } catch (error) {
     console.error("Échec de l'envoi de l'email d'identifiants", error);
-    return { sent: false };
+    return { sent: false, reason: smtpReason(error) };
   }
 }
 

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { hashPassword } from "better-auth/crypto";
-import { requireCabinetSession, requireRole } from "@/lib/session";
+import { requireCabinetSession, requireRole, requireSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
 import { sendCredentialsEmail } from "@/lib/mailer";
@@ -39,27 +39,29 @@ export async function createUser(input: CreateUserInput) {
   await logAudit(session.user, "user.create", "User", user.id);
   revalidatePath("/settings");
 
-  const { sent } = await sendCredentialsEmail({
+  const { sent, reason } = await sendCredentialsEmail({
     to: data.email,
     name: data.name,
     password: data.password,
   });
 
-  return { id: user.id, email: data.email, password: data.password, emailSent: sent };
+  return { id: user.id, email: data.email, password: data.password, emailSent: sent, emailError: reason };
 }
 
 export async function updateUserProfile(input: UpdateUserProfileInput) {
-  const session = await requireCabinetSession();
+  // Chacun (y compris le super administrateur, sans cabinet) peut modifier son propre profil
+  // (nom/email/photo) ; modifier le profil d'un autre utilisateur reste réservé au médecin,
+  // et seulement pour un compte de son cabinet.
+  const session = await requireSession();
   const data = updateUserProfileSchema.parse(input);
-
-  // Chacun peut modifier son propre profil (nom/email/avatar) quel que soit son rôle ; modifier
-  // le profil d'un autre utilisateur reste réservé au médecin (propriétaire du cabinet).
   const isSelf = data.userId === session.user.id;
   if (!isSelf) requireRole(session, ["MEDECIN"]);
 
-  const target = await prisma.user.findFirst({
-    where: { id: data.userId, cabinetId: session.user.cabinetId },
-  });
+  const target = isSelf
+    ? await prisma.user.findUnique({ where: { id: data.userId } })
+    : session.user.cabinetId
+      ? await prisma.user.findFirst({ where: { id: data.userId, cabinetId: session.user.cabinetId } })
+      : null;
   if (!target) throw new Error("Utilisateur introuvable pour ce cabinet.");
 
   const emailChanged = data.email !== target.email;
@@ -73,14 +75,15 @@ export async function updateUserProfile(input: UpdateUserProfileInput) {
     data: { name: data.name, email: data.email, image: data.image },
   });
 
-  await logAudit(session.user, "user.update", "User", data.userId);
+  if (session.user.cabinetId) {
+    await logAudit({ id: session.user.id, cabinetId: session.user.cabinetId }, "user.update", "User", data.userId);
+  }
   revalidatePath("/settings");
   revalidatePath("/account");
+  revalidatePath("/super-admin", "layout");
 
-  // Better Auth met en cache la session (dont l'email) dans le cookie pendant 5 min : si on vient
-  // de changer son propre email, ce cache devient incohérent avec la base tant qu'il n'expire pas.
-  // Le plus simple et le plus sûr est de forcer une reconnexion avec le nouvel email.
-  return { selfEmailChanged: emailChanged && data.userId === session.user.id };
+  // Changer son propre email impose une reconnexion (la session garde l'ancien email).
+  return { selfEmailChanged: emailChanged && isSelf };
 }
 
 export async function deleteUser(userId: string) {

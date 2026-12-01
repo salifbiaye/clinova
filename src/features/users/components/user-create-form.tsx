@@ -19,7 +19,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export function UserCreateForm() {
   const [form, setForm] = useState<CreateUserInput>({ name: "", email: "", password: "" });
   const [attempted, setAttempted] = useState(false);
-  const [result, setResult] = useState<{ email: string; password: string; emailSent: boolean } | null>(null);
+  const [result, setResult] = useState<{ email: string; password: string; emailSent: boolean; emailError?: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -42,7 +42,7 @@ export function UserCreateForm() {
         const created = await createUser(form);
         toastSuccess("Secrétaire créée.");
         router.refresh();
-        setResult({ email: created.email, password: created.password, emailSent: created.emailSent });
+        setResult({ email: created.email, password: created.password, emailSent: created.emailSent, emailError: created.emailError });
       } catch (e) {
         toastError(userMessage(e, "L'opération a échoué. Vérifiez les champs et réessayez."));
       }

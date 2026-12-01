@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "@/lib/prisma";
 import { sendResetPasswordEmail } from "@/lib/mailer";
@@ -51,6 +52,19 @@ export const auth = betterAuth({
   databaseHooks: {
     session: {
       create: {
+        // Cabinet suspendu par le super administrateur : aucune nouvelle session pour ses comptes.
+        before: async (session) => {
+          const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { cabinet: { select: { suspendu: true } } },
+          });
+          if (user?.cabinet?.suspendu) {
+            throw new APIError("FORBIDDEN", {
+              message: "Ce cabinet est suspendu. Contactez l'administrateur de la plateforme.",
+              code: "CABINET_SUSPENDED",
+            });
+          }
+        },
         after: async (session) => {
           const user = await prisma.user.findUnique({
             where: { id: session.userId },

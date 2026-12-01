@@ -12,6 +12,8 @@ export const ACTION_LABELS: Record<string, string> = {
   "user.role_change": "Changement de rôle",
   "cabinet.update": "Modification des paramètres du cabinet",
   "cabinet.create": "Création du cabinet",
+  "cabinet.suspend": "Suspension du cabinet",
+  "cabinet.reactivate": "Réactivation du cabinet",
   "rdv.create": "Création d'un rendez-vous",
   "rdv.update": "Modification d'un rendez-vous",
   "rdv.cancel": "Annulation d'un rendez-vous",

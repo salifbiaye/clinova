@@ -13,6 +13,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: "Email ou mot de passe incorrect.",
   INVALID_EMAIL: "Adresse email invalide.",
   EMAIL_PASSWORD_DISABLED: "La connexion par email est désactivée.",
+  CABINET_SUSPENDED: "Ce cabinet est suspendu. Contactez l'administrateur de la plateforme.",
 };
 
 function translateAuthError(code: string | undefined): string {

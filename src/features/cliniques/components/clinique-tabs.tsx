@@ -29,7 +29,7 @@ export function CliniqueTabs({
     );
 
   return (
-    <div className="flex overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div role="tablist" aria-label="Filtrer par clinique" className="flex overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <Link href={href()} className={tabClass(!active)}>
         Toutes <span className="text-ink-400">({total})</span>
       </Link>

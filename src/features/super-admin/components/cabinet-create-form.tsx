@@ -43,7 +43,7 @@ export function CabinetCreateForm() {
   const [form, setForm] = useState<CreateCabinetInput>(EMPTY);
   const [step, setStep] = useState(0);
   const [attempted, setAttempted] = useState<number[]>([]);
-  const [result, setResult] = useState<{ email: string; password: string; emailSent: boolean } | null>(null);
+  const [result, setResult] = useState<{ email: string; password: string; emailSent: boolean; emailError?: string } | null>(null);
   const [medecinNameTouched, setMedecinNameTouched] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -110,7 +110,7 @@ export function CabinetCreateForm() {
         const created = await createCabinet(form);
         toastSuccess("Cabinet créé.");
         router.refresh();
-        setResult({ email: created.email, password: created.password, emailSent: created.emailSent });
+        setResult({ email: created.email, password: created.password, emailSent: created.emailSent, emailError: created.emailError });
       } catch (e) {
         toastError(userMessage(e, "L'opération a échoué. Vérifiez les champs et réessayez."));
       }

@@ -18,8 +18,22 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  // Base des URL absolues (image OpenGraph, etc.) : l'adresse publique de l'application.
+  metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
   title: "ObstetiCare",
-  description: "ObstetiCare — plateforme de gestion de cabinet médical",
+  description: "ObstetiCare — gestion de cabinet médical et suivi obstétrical : dossiers patientes chiffrés, grossesses, agenda, ordonnances et certificats.",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "ObstetiCare",
+    title: "ObstetiCare — gestion de cabinet & suivi obstétrical",
+    description: "Dossiers patientes chiffrés, suivi des grossesses, agenda, ordonnances et certificats en PDF.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ObstetiCare — gestion de cabinet & suivi obstétrical",
+    description: "Dossiers patientes chiffrés, suivi des grossesses, agenda, ordonnances et certificats en PDF.",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

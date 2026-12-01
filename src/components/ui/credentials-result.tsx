@@ -8,11 +8,14 @@ export function CredentialsResult({
   email,
   password,
   emailSent,
+  emailError,
   onClose,
 }: {
   email: string;
   password: string;
   emailSent: boolean;
+  /** Cause de l'échec d'envoi (voir smtpReason dans lib/mailer.ts). */
+  emailError?: string;
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -49,7 +52,7 @@ export function CredentialsResult({
         {emailSent ? <Mail size={15} /> : <MailWarning size={15} />}
         {emailSent
           ? "Un email avec ces identifiants a été envoyé."
-          : "L'email n'a pas pu être envoyé — communiquez ce mot de passe manuellement."}
+          : `L'email n'a pas pu être envoyé${emailError ? " : " + emailError : "."} Communiquez ce mot de passe manuellement.`}
       </div>
 
       <p className="mt-3 text-xs text-ink-500">

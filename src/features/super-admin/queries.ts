@@ -106,7 +106,7 @@ export async function listAllUsers(page = 1, search?: string, role?: string) {
         role: true,
         image: true,
         createdAt: true,
-        cabinet: { select: { nom: true } },
+        cabinet: { select: { id: true, nom: true } },
       },
       skip: (page - 1) * USERS_PAGE_SIZE,
       take: USERS_PAGE_SIZE,
@@ -146,4 +146,18 @@ export async function listAllAuditLogs(page = 1, action?: string) {
     total,
     totalPages: Math.max(1, Math.ceil(total / AUDIT_PAGE_SIZE)),
   };
+}
+
+/** Un cabinet et son médecin, pour la page de modification du super administrateur. */
+export async function getCabinetForAdmin(id: string) {
+  const cabinet = await prisma.cabinet.findUnique({
+    where: { id },
+    include: { _count: { select: { users: true, patients: true } } },
+  });
+  if (!cabinet) return null;
+  const medecin = await prisma.user.findFirst({
+    where: { cabinetId: id, role: "MEDECIN" },
+    select: { id: true, name: true, email: true, image: true },
+  });
+  return { cabinet, medecin };
 }

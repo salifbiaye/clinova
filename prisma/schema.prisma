@@ -36,6 +36,9 @@ model Cabinet {
   autorisationNum   String?
   // Active le dossier obstétrical (grossesses, accouchement, enfants, post-partum) pour ce cabinet.
   moduleObstetrique Boolean        @default(false)
+  // Suspendu par le super administrateur : plus aucune connexion possible, données conservées.
+  suspendu          Boolean        @default(false)
+  suspenduLe        DateTime?
   users             User[]
   patients          Patient[]
   cliniques         Clinique[]

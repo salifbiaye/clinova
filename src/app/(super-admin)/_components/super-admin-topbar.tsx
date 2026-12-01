@@ -29,7 +29,7 @@ export function SuperAdminTopbar({
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        <UserMenu userId={userId} name={name} email={email} role="SUPER_ADMIN" image={image} canEditProfile={false} />
+        <UserMenu userId={userId} name={name} email={email} role="SUPER_ADMIN" image={image} />
       </div>
     </header>
   );
