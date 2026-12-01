@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "StatutDemande" AS ENUM (EN_ATTENTE, REFUSEE);
+CREATE TYPE "StatutDemande" AS ENUM ('EN_ATTENTE', 'REFUSEE');
 
 -- CreateTable
 CREATE TABLE "DemandeFermeture" (
