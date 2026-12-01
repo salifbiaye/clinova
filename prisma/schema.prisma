@@ -44,8 +44,32 @@ model Cabinet {
   cliniques         Clinique[]
   auditLogs         AuditLog[]
   secret            CabinetSecret?
+  demandesFermeture DemandeFermeture[]
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
+}
+
+enum StatutDemande {
+  EN_ATTENTE
+  REFUSEE
+}
+
+// Demande de fermeture du cabinet faite par le médecin. Le super administrateur la traite depuis
+// /super-admin/demandes : il ferme le cabinet (suppression définitive, la demande part avec) ou la refuse.
+model DemandeFermeture {
+  id         String        @id @default(cuid())
+  cabinetId  String
+  cabinet    Cabinet       @relation(fields: [cabinetId], references: [id], onDelete: Cascade)
+  userId     String
+  userName   String
+  motif      String
+  statut     StatutDemande @default(EN_ATTENTE)
+  reponse    String?
+  createdAt  DateTime      @default(now())
+  traiteeLe  DateTime?
+
+  @@index([statut, createdAt])
+  @@index([cabinetId])
 }
 
 model CabinetSecret {

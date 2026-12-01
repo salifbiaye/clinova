@@ -51,7 +51,7 @@ export function CabinetDangerZone({
   }
 
   return (
-    <section className="mt-10 border border-danger-line bg-card">
+    <section id="zone-sensible" className="mt-10 scroll-mt-24 border border-danger-line bg-card">
       <div className="border-b border-danger-line bg-danger-soft px-6 py-3 text-[13px] font-semibold uppercase tracking-wider text-danger">
         Zone sensible
       </div>

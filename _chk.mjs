@@ -1,6 +1,6 @@
 import { launch, goto, fill, clickText, sleep, shot } from "./presentation/demo/lib.mjs";
 const { browser, page } = await launch();
-await goto(page, "/login");
+await goto(page, "/login"); await sleep(4000);
 await fill(page, "Email", process.env.A_E, { delay: 0 });
 await fill(page, "Mot de passe", process.env.A_P, { delay: 0 });
 await clickText(page, "Se connecter"); await sleep(3000); await shot(page, "adm-login"); console.log(page.url());

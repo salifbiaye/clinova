@@ -3,9 +3,12 @@ import { ChevronLeft } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { PageHeader } from "@/components/ui/page-header";
 import { AccountMenu } from "@/features/account/components/account-menu";
+import { AccountDangerZone } from "@/features/account/components/account-danger-zone";
+import { getMyClosureRequest } from "@/features/account/actions";
 
 export default async function AccountPage() {
   const session = await requireSession();
+  const demande = session.user.role === "MEDECIN" ? await getMyClosureRequest() : null;
 
   return (
     <div>
@@ -24,6 +27,7 @@ export default async function AccountPage() {
           role={session.user.role}
           image={session.user.image}
         />
+        <AccountDangerZone role={session.user.role} demande={demande} />
       </div>
     </div>
   );

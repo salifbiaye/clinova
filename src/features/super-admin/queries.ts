@@ -161,3 +161,16 @@ export async function getCabinetForAdmin(id: string) {
   });
   return { cabinet, medecin };
 }
+
+/** Demandes de fermeture de cabinet, les plus récentes d'abord (en attente, puis traitées). */
+export async function listClosureRequests() {
+  return prisma.demandeFermeture.findMany({
+    orderBy: [{ statut: "asc" }, { createdAt: "desc" }],
+    include: { cabinet: { select: { id: true, nom: true, ville: true, _count: { select: { patients: true, users: true } } } } },
+    take: 100,
+  });
+}
+
+export async function countPendingClosureRequests() {
+  return prisma.demandeFermeture.count({ where: { statut: "EN_ATTENTE" } });
+}

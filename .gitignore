@@ -43,8 +43,7 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# Démo vidéo (captures, comptes de démonstration générés)
-/presentation/demo/.frames*
-/presentation/demo/.profile
-/presentation/demo/shots
-/presentation/demo/*.local.json
+# Présentation, maquettes et démo vidéo (générés localement, lourds, contiennent des comptes de démo)
+/presentation/
+# Scripts de vérification jetables
+/_chk*.mjs

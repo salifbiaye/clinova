@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { KeyRound, LogOut, PenLine, UserCog } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { KeyRound, LogOut, PenLine, ShieldAlert, UserCog } from "lucide-react";
 import { Avatar, initials } from "@/components/ui/avatar";
 import { RoleBadge } from "@/components/ui/badge";
 import { ChangePasswordModal } from "@/features/account/components/change-password-modal";
@@ -60,6 +61,7 @@ export function UserMenu({
   canEditProfile?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -127,6 +129,16 @@ export function UserMenu({
                 <MenuItem icon={<PenLine size={16} />} label="Ma signature et cachet" onClick={() => openDialog("signature")} />
               )}
               <MenuItem icon={<KeyRound size={16} />} label="Changer le mot de passe" onClick={() => openDialog("password")} />
+              {(role === "MEDECIN" || role === "SECRETAIRE") && (
+                <MenuItem
+                  icon={<ShieldAlert size={16} />}
+                  label={role === "MEDECIN" ? "Fermer mon cabinet…" : "Supprimer mon compte…"}
+                  onClick={() => {
+                    setOpen(false);
+                    router.push("/account#zone-sensible");
+                  }}
+                />
+              )}
             </div>
             <div className="border-t border-line pt-1.5">
               <MenuItem icon={<LogOut size={16} />} label="Déconnexion" onClick={() => openDialog("logout")} danger />

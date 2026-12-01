@@ -197,3 +197,17 @@ export async function deleteUserAsAdmin(userId: string) {
   if (user.cabinetId) await logAuditForCabinet(user.cabinetId, session.user.id, "user.delete", "User", userId);
   revalidateAdmin();
 }
+
+/** Refuse une demande de fermeture (le médecin voit la réponse dans son compte). */
+export async function refuseClosureRequest(id: string, reponse: string) {
+  const session = await requireSuperAdmin();
+  const demande = await prisma.demandeFermeture.findUnique({ where: { id } });
+  if (!demande || demande.statut !== "EN_ATTENTE") throw new Error("Demande introuvable ou déjà traitée.");
+  await prisma.demandeFermeture.update({
+    where: { id },
+    data: { statut: "REFUSEE", reponse: reponse.trim() || null, traiteeLe: new Date() },
+  });
+  await logAuditForCabinet(demande.cabinetId, session.user.id, "cabinet.closure_refused", "Cabinet", demande.cabinetId);
+  revalidatePath("/super-admin/demandes");
+  revalidatePath("/super-admin/dashboard");
+}

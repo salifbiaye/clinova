@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Building2, UserRound, ScrollText, HardDrive } from "lucide-react";
+import { LayoutGrid, Building2, UserRound, ScrollText, DoorClosed } from "lucide-react";
 import { BottomNavItem, BOTTOM_NAV_CLASS } from "@/components/nav/bottom-nav-item";
 
 const ITEMS = [
@@ -9,7 +9,8 @@ const ITEMS = [
   { href: "/super-admin/cabinets", label: "Cabinets", icon: Building2 },
   { href: "/super-admin/users", label: "Utilisateurs", icon: UserRound },
   { href: "/super-admin/audit", label: "Audit", icon: ScrollText },
-  { href: "/super-admin/storage", label: "Stockage", icon: HardDrive },
+  // Sur téléphone (5 places), « Demandes » remplace « Stockage », moins utile en mobilité.
+  { href: "/super-admin/demandes", label: "Demandes", icon: DoorClosed },
 ];
 
 export function SuperAdminBottomNav() {
