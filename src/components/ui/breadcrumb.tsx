@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type Item = { label: string; href?: string };
+
+const noopSubscribe = () => () => {};
 
 function Crumbs({ items, className }: { items: Item[]; className?: string }) {
   return (
@@ -50,12 +52,12 @@ function Crumbs({ items, className }: { items: Item[]; className?: string }) {
  * formulaire. Sur mobile, la barre du haut est occupée par le logo : le fil reste alors dans la page.
  */
 export function Breadcrumb({ items }: { items: Item[] }) {
-  // undefined = pas encore cherché ; null = pas de topbar sur cette page (on garde alors le fil dans la page).
-  const [slot, setSlot] = useState<Element | null | undefined>(undefined);
-
-  useEffect(() => {
-    setSlot(document.querySelector("[data-crumb-slot]"));
-  }, []);
+  // undefined côté serveur (pas encore cherché) ; null = pas de topbar sur cette page (on garde le fil dans la page).
+  const slot = useSyncExternalStore<Element | null | undefined>(
+    noopSubscribe,
+    () => document.querySelector("[data-crumb-slot]"),
+    () => undefined
+  );
 
   return (
     <>
