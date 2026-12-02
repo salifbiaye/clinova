@@ -47,8 +47,8 @@ export default function OpengraphImage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logo} width={250} height={230} alt="" />
         <div style={{ display: "flex", flexDirection: "column", marginLeft: 56 }}>
-          <div style={{ fontSize: 92, fontWeight: 800, color: "#1D1A3A", letterSpacing: -2 }}>ObstetiCare</div>
-          <div style={{ fontSize: 38, color: "#5E5A82", marginTop: 10 }}>Gestion de cabinet & suivi obstétrical</div>
+          <div style={{ fontSize: 92, fontWeight: 800, color: "#1B2230", letterSpacing: -2 }}>ObstetiCare</div>
+          <div style={{ fontSize: 38, color: "#5F6B80", marginTop: 10 }}>Gestion de cabinet & suivi obstétrical</div>
           <div style={{ display: "flex", marginTop: 34 }}>
             {["Dossiers chiffrés", "Grossesses", "Agenda", "Ordonnances PDF"].map((t) => (
               <div

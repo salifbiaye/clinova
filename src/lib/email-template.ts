@@ -11,10 +11,10 @@ export function escapeHtml(value: string): string {
 }
 
 const BRAND = "#6A38DC";
-const INK = "#1D1A3A";
-const MUTED = "#5E5A82";
-const LINE = "#E6E3F2";
-const PAPER = "#F7F6FC";
+const INK = "#1B2230";
+const MUTED = "#5F6B80";
+const LINE = "#E6EAEF";
+const PAPER = "#FAFBFC";
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 type EmailContent = {

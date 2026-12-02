@@ -7,11 +7,11 @@ type DayActivity = { key: string; label: string; consultations: number; ordonnan
 
 const PALETTE = {
   light: {
-    grid: "#E6E3F2",
+    grid: "#E6EAEF",
     axis: "#66638A",
     tooltipBg: "#FFFFFF",
-    tooltipBorder: "#E6E3F2",
-    tooltipText: "#1D1A3A",
+    tooltipBorder: "#E6EAEF",
+    tooltipText: "#1B2230",
     legendText: "#3A3660",
     consultations: "#6A38DC",
     ordonnances: "#3B82E8",

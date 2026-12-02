@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Patients, ordonnances et certificats pour cabinet médical.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#F7F6FC",
+    background_color: "#FAFBFC",
     theme_color: "#6A38DC",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
